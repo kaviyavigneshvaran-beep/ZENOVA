@@ -4,31 +4,31 @@
 
 @layer base {
   :root {
-    --background: 84 20% 93%; /* #EDF0EA */
-    --foreground: 84 40% 10%;
-    --card: 0 0% 100%;
-    --card-foreground: 84 40% 10%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 84 40% 10%;
-    --primary: 89 45% 45%; /* #72A63F */
+    --background: 222 47% 11%; /* Deep Navy Blue background */
+    --foreground: 0 0% 100%; /* Pure White Font #FFFFFF */
+    --card: 222 47% 13%;
+    --card-foreground: 0 0% 100%;
+    --popover: 222 47% 13%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 217 91% 60%; /* Vibrant Blue */
     --primary-foreground: 0 0% 100%;
-    --secondary: 89 20% 85%;
-    --secondary-foreground: 89 45% 25%;
-    --muted: 89 10% 88%;
-    --muted-foreground: 89 15% 40%;
-    --accent: 60 60% 55%; /* #D1D147 */
-    --accent-foreground: 60 60% 15%;
+    --secondary: 222 47% 20%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 222 47% 20%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 217 91% 60%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 89 15% 85%;
-    --input: 89 15% 85%;
-    --ring: 89 45% 45%;
+    --border: 222 47% 25%;
+    --input: 222 47% 25%;
+    --ring: 217 91% 60%;
     --radius: 1rem;
-    --chart-1: 89 45% 45%;
-    --chart-2: 60 60% 55%;
-    --chart-3: 160 60% 45%;
-    --chart-4: 30 80% 55%;
-    --chart-5: 280 65% 60%;
+    --chart-1: 217 91% 60%;
+    --chart-2: 210 40% 96%;
+    --chart-3: 199 89% 48%;
+    --chart-4: 221 83% 53%;
+    --chart-5: 224 76% 48%;
   }
 }
 
@@ -40,7 +40,7 @@
     @apply bg-background text-foreground font-body;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-headline;
+    @apply font-headline text-white;
   }
 }
 
@@ -62,4 +62,19 @@
 
 .animate-float {
   animation: float 3s ease-in-out infinite;
+}
+
+/* Custom Scrollbar for Blue Theme */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--secondary));
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary));
 }
