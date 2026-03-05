@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -32,7 +33,7 @@ export default function HomePage() {
         </div>
         
         <div className="mb-10 space-y-4">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground/80 italic animate-pulse">
+          <h2 className="text-3xl md:text-4xl font-bold text-primary italic animate-pulse">
             "TAKE A DEEP BREATH, YOU ARE SAFE HERE"
           </h2>
           <p className="text-xl text-muted-foreground font-light max-w-2xl mx-auto leading-relaxed">
@@ -49,7 +50,7 @@ export default function HomePage() {
               <UserCircle className="w-10 h-10 text-white" />
             </div>
             <CardTitle className="font-headline text-3xl text-white">Student Entry</CardTitle>
-            <CardDescription className="text-white/70 text-lg">Access your personalized academic well-being dashboard</CardDescription>
+            <CardDescription className="text-white/70 text-lg">Access your academic well-being dashboard</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4 pb-10 px-8">
             <Link href="/login/student" className="w-full">
@@ -66,7 +67,7 @@ export default function HomePage() {
               <Users className="w-10 h-10 text-white" />
             </div>
             <CardTitle className="font-headline text-3xl text-white">General Portal</CardTitle>
-            <CardDescription className="text-white/70 text-lg">Professional support and individual mental clarity tools</CardDescription>
+            <CardDescription className="text-white/70 text-lg">Professional support and clarity tools</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4 pb-10 px-8">
             <Link href="/login/professional" className="w-full">
@@ -78,14 +79,13 @@ export default function HomePage() {
         </Card>
       </div>
 
-      <div className="mt-16 flex items-center gap-2 text-primary/40 font-bold text-sm tracking-widest uppercase relative z-10">
-        <Sparkles className="w-4 h-4" />
-        Built for Resilience
-        <Sparkles className="w-4 h-4" />
-      </div>
-
-      <footer className="mt-10 text-primary/30 text-xs font-bold uppercase tracking-widest relative z-10">
-        © 2024 ZENOVA SOLUTIONS
+      <footer className="mt-20 text-primary/30 text-xs font-bold uppercase tracking-widest relative z-10 flex flex-col items-center gap-4">
+        <div className="flex items-center gap-2">
+          <Sparkles className="w-4 h-4" />
+          Built for Resilience
+          <Sparkles className="w-4 h-4" />
+        </div>
+        <div>© 2024 ZENOVA SOLUTIONS</div>
       </footer>
     </div>
   );
