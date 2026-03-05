@@ -75,10 +75,7 @@ export default function DashboardPage() {
     if (savedResult) {
       try {
         const parsed = JSON.parse(savedResult);
-        // Robust check for the required analysis structure
-        if (parsed && parsed.analysis) {
-          setResult(parsed);
-        }
+        setResult(parsed);
       } catch (e) {
         console.error("Failed to parse local mental health results", e);
       }
