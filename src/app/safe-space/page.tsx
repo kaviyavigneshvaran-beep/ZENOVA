@@ -35,17 +35,17 @@ const ENVIRONMENTS = [
     name: "Forest Birds", 
     icon: Trees, 
     color: "from-blue-900 to-emerald-900", 
-    image: "https://picsum.photos/seed/deep-forest-zen/1920/1080",
+    image: "https://image2url.com/r2/default/images/1772746394678-4ba79693-9dee-42f3-87ed-ed22bc921cf1.jpg",
     sound: "https://image2url.com/r2/default/audio/1772735031693-52f0d139-0b64-46cf-aff8-8eed3219c110.mp3",
     quote: "Breathe in the ancient silence of the woods.",
-    hint: "forest morning"
+    hint: "deep forest"
   },
   { 
     id: "rain", 
     name: "Rain Fall", 
     icon: CloudRain, 
     color: "from-blue-800 to-slate-900", 
-    image: "https://picsum.photos/seed/rain-zen/1920/1080",
+    image: "https://image2url.com/r2/default/images/1772746286992-5f887177-e97b-4e41-9111-495f87428bb6.jpg",
     sound: "https://actions.google.com/sounds/v1/weather/rain_on_roof.ogg",
     quote: "Every drop washes away a small worry.",
     hint: "rainy window"
@@ -65,7 +65,7 @@ const ENVIRONMENTS = [
     name: "Bonfire", 
     icon: Flame, 
     color: "from-orange-900 to-red-950", 
-    image: "https://picsum.photos/seed/bonfire-blaze/1920/1080",
+    image: "https://image2url.com/r2/default/images/1772746479466-d5a87007-dec7-4fbe-9fb2-0d45d18ac716.jpg",
     sound: "https://image2url.com/r2/default/audio/1772736063287-38e31753-8f40-47cb-9281-3a734b5cda9d.mp3",
     quote: "Warmth for your heart, light for your path.",
     hint: "warm bonfire"
@@ -75,7 +75,7 @@ const ENVIRONMENTS = [
     name: "Water Flow", 
     icon: Droplets, 
     color: "from-cyan-900 to-blue-900", 
-    image: "https://picsum.photos/seed/flowing-water-zen/1920/1080",
+    image: "https://image2url.com/r2/default/images/1772746186197-32ec451c-482c-4f00-b727-e3bcee7394c1.jpg",
     sound: "https://image2url.com/r2/default/audio/1772736419502-0c75fba1-e115-42f4-8e58-6af52c42899c.mp3",
     quote: "Let your thoughts flow like the river, moving but never staying.",
     hint: "mountain river"
