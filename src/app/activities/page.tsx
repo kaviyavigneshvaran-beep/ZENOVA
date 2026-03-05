@@ -4,21 +4,19 @@ import { useEffect, useState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Progress } from "@/components/ui/progress";
 import { 
   Wind, 
   Heart, 
-  Quote, 
-  Smile, 
-  StretchHorizontal, 
-  Eye, 
-  Keyboard, 
-  Timer, 
-  Moon, 
   Music,
   AlertTriangle,
   Download,
-  ArrowRight
+  ArrowRight,
+  BrainCircuit,
+  ShieldCheck,
+  Users,
+  MoonStar,
+  Activity
 } from "lucide-react";
 import Link from "next/link";
 import { AiMentalStateAssessmentOutput } from "@/ai/flows/ai-mental-state-assessment-flow";
@@ -36,14 +34,14 @@ export default function ActivitiesPage() {
   if (!result) {
     return (
       <div className="flex flex-col items-center justify-center h-[70vh]">
-        <div className="bg-white p-12 rounded-[3rem] shadow-xl border border-border/50 text-center max-w-md">
-          <div className="w-20 h-20 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6">
-            <AlertTriangle className="w-10 h-10 text-accent" />
+        <div className="bg-card p-12 rounded-[3rem] shadow-2xl border border-white/10 text-center max-w-md text-white">
+          <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+            <AlertTriangle className="w-10 h-10 text-primary" />
           </div>
           <h2 className="text-3xl font-bold font-headline mb-4">Assessment Required</h2>
-          <p className="text-muted-foreground mb-8">We haven't analyzed your mental state yet. Take a short survey to get personalized activities.</p>
+          <p className="text-white/60 mb-8">We haven't analyzed your mental state yet. Take a short survey to get your personalized report.</p>
           <Link href="/survey">
-            <Button size="lg" className="rounded-2xl px-10 h-14 text-lg gap-2 shadow-lg shadow-primary/20">
+            <Button size="lg" className="rounded-2xl px-10 h-14 text-lg gap-2 shadow-lg shadow-primary/20 bg-white text-primary hover:bg-white/90">
               Start Survey
               <ArrowRight className="w-5 h-5" />
             </Button>
@@ -54,137 +52,127 @@ export default function ActivitiesPage() {
   }
 
   const riskStyles = {
-    'Normal': { color: "bg-green-500", label: "Healthy Mindset" },
-    'Stress': { color: "bg-yellow-500", label: "Stress Detected" },
-    'Depression': { color: "bg-orange-500", label: "Low Mood" },
-    'High Risk': { color: "bg-red-500", label: "Immediate Support" }
-  }[result.riskLevel] || { color: "bg-gray-500", label: "Processing" };
+    'Normal': { color: "bg-green-400", label: "Normal (Healthy)", text: "text-green-400", border: "border-green-400/30" },
+    'Stress': { color: "bg-yellow-400", label: "Mild Stress", text: "text-yellow-400", border: "border-yellow-400/30" },
+    'Depression': { color: "bg-orange-400", label: "Depression Warning", text: "text-orange-400", border: "border-orange-400/30" },
+    'High Risk': { color: "bg-red-500", label: "High Risk (Critical)", text: "text-red-500", border: "border-red-500/30" }
+  }[result.riskLevel];
+
+  const markers = [
+    { name: "Cognitive Load", value: result.analysis.cognitiveLoad, icon: BrainCircuit, color: "bg-blue-400" },
+    { name: "Emotional Resilience", value: result.analysis.emotionalResilience, icon: Activity, color: "bg-accent" },
+    { name: "Social Connectivity", value: result.analysis.socialConnectivity, icon: Users, color: "bg-green-400" },
+    { name: "Sleep Hygiene", value: result.analysis.sleepHygiene, icon: MoonStar, color: "bg-purple-400" },
+  ];
 
   return (
     <div className="max-w-6xl mx-auto py-10 px-6 space-y-12">
-      <header className="relative bg-white p-10 rounded-[3rem] shadow-sm border border-border/50 overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
+      <header className="relative bg-card p-10 rounded-[3rem] shadow-2xl border border-white/10 overflow-hidden text-white">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
         
-        <div className="relative z-10 flex flex-col md:flex-row gap-8 items-center justify-between">
+        <div className="relative z-10 flex flex-col md:flex-row gap-10 items-center justify-between">
           <div className="flex-1 text-center md:text-left">
-            <div className="inline-flex items-center gap-2 mb-4 bg-secondary/30 px-4 py-2 rounded-full border border-secondary">
-              <div className={`w-3 h-3 rounded-full ${riskStyles.color} animate-pulse`} />
-              <span className="text-sm font-bold tracking-wide uppercase text-secondary-foreground">{riskStyles.label}</span>
+            <div className={`inline-flex items-center gap-2 mb-6 px-6 py-2 rounded-full border ${riskStyles.border} bg-white/5`}>
+              <div className={`w-3 h-3 rounded-full ${riskStyles.color} animate-pulse shadow-[0_0_10px_rgba(255,255,255,0.5)]`} />
+              <span className={`text-sm font-black tracking-widest uppercase ${riskStyles.text}`}>{riskStyles.label}</span>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold font-headline mb-4">Your Mental Well-being Report</h1>
-            <p className="text-xl text-muted-foreground leading-relaxed max-w-2xl">{result.summary}</p>
-            
-            <div className="flex flex-wrap gap-3 mt-8 justify-center md:justify-start">
-              {Object.entries(result.pressureCategories).map(([cat, score]) => (
-                <Badge key={cat} variant="secondary" className="px-4 py-1.5 rounded-xl bg-white border-border shadow-sm text-sm font-medium">
-                  {cat}: {Math.round(score)}%
-                </Badge>
-              ))}
+            <h1 className="text-4xl md:text-6xl font-black font-headline mb-4 tracking-tighter">Diagnostic Report</h1>
+            <p className="text-xl text-white/80 leading-relaxed max-w-2xl font-medium italic">
+              "{result.summary}"
+            </p>
+            <div className="mt-6 flex items-center gap-3 text-sm font-bold text-accent uppercase tracking-widest">
+              <ShieldCheck className="w-5 h-5" />
+              Verified by Zenova AI Analysis
             </div>
           </div>
           
-          <Button variant="outline" className="rounded-2xl h-14 px-8 border-2 border-primary text-primary font-bold hover:bg-primary/5 shrink-0 gap-2">
-            <Download className="w-5 h-5" />
-            Download PDF
-          </Button>
+          <div className="bg-white/5 p-8 rounded-[2.5rem] border border-white/10 backdrop-blur-md min-w-[300px]">
+            <h4 className="text-xs font-black uppercase tracking-[0.3em] text-white/40 mb-6">Psychological Markers</h4>
+            <div className="space-y-6">
+              {markers.map((m) => (
+                <div key={m.name} className="space-y-2">
+                  <div className="flex justify-between text-xs font-bold uppercase tracking-wider">
+                    <span className="flex items-center gap-2"><m.icon className="w-3 h-3 text-white/60" /> {m.name}</span>
+                    <span>{Math.round(m.value)}%</span>
+                  </div>
+                  <Progress value={m.value} className="h-1.5 bg-white/10" />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </header>
 
       <section className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <Card className="border-none shadow-xl bg-white rounded-[2.5rem] overflow-hidden group hover:-translate-y-2 transition-all duration-300">
-          <CardHeader className="bg-primary/10 p-8 pb-4">
-            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
+        <Card className="border-none shadow-2xl bg-card rounded-[2.5rem] overflow-hidden group hover:-translate-y-2 transition-all duration-300 text-white">
+          <CardHeader className="bg-primary/20 p-8 pb-4">
+            <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
               <Wind className="w-8 h-8 text-primary" />
             </div>
-            <CardTitle className="text-2xl font-headline">Breathing Room</CardTitle>
+            <CardTitle className="text-2xl font-black font-headline">Respiratory Reset</CardTitle>
           </CardHeader>
           <CardContent className="p-8 pt-4">
-            <p className="text-muted-foreground mb-6">A guided 2-minute respiratory reset to calm your nervous system instantly.</p>
-            <Button className="w-full h-12 rounded-2xl text-lg font-bold">Start Exercise</Button>
+            <p className="text-white/60 mb-6 font-medium">A guided 2-minute respiratory reset to calm your nervous system instantly.</p>
+            <Button className="w-full h-12 rounded-2xl text-lg font-black bg-white text-primary hover:bg-white/90">Start Exercise</Button>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-xl bg-white rounded-[2.5rem] overflow-hidden group hover:-translate-y-2 transition-all duration-300">
+        <Card className="border-none shadow-2xl bg-card rounded-[2.5rem] overflow-hidden group hover:-translate-y-2 transition-all duration-300 text-white">
           <CardHeader className="bg-accent/20 p-8 pb-4">
-            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
-              <Heart className="w-8 h-8 text-accent-foreground" />
+            <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
+              <Heart className="w-8 h-8 text-accent" />
             </div>
-            <CardTitle className="text-2xl font-headline">Gratitude Flow</CardTitle>
+            <CardTitle className="text-2xl font-black font-headline">Gratitude Flow</CardTitle>
           </CardHeader>
           <CardContent className="p-8 pt-4">
-            <p className="text-muted-foreground mb-6">Shift your focus towards positive growth by listing 3 meaningful things today.</p>
-            <Button variant="secondary" className="w-full h-12 rounded-2xl text-lg font-bold bg-accent text-accent-foreground">Begin Journaling</Button>
+            <p className="text-white/60 mb-6 font-medium">Shift your focus towards positive growth by listing 3 meaningful things today.</p>
+            <Button className="w-full h-12 rounded-2xl text-lg font-black bg-accent text-white hover:bg-accent/90">Begin Journaling</Button>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-xl bg-white rounded-[2.5rem] overflow-hidden group hover:-translate-y-2 transition-all duration-300">
-          <CardHeader className="bg-blue-50 p-8 pb-4">
-            <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
-              <Music className="w-8 h-8 text-blue-500" />
+        <Card className="border-none shadow-2xl bg-card rounded-[2.5rem] overflow-hidden group hover:-translate-y-2 transition-all duration-300 text-white">
+          <CardHeader className="bg-blue-500/20 p-8 pb-4">
+            <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
+              <Music className="w-8 h-8 text-blue-400" />
             </div>
-            <CardTitle className="text-2xl font-headline">Soundscapes</CardTitle>
+            <CardTitle className="text-2xl font-black font-headline">Soundscapes</CardTitle>
           </CardHeader>
           <CardContent className="p-8 pt-4">
-            <p className="text-muted-foreground mb-6">Immerse yourself in handpicked frequencies designed to lower your cortisol levels.</p>
-            <Button className="w-full h-12 rounded-2xl text-lg font-bold bg-blue-500 hover:bg-blue-600">Listen Now</Button>
+            <p className="text-white/60 mb-6 font-medium">Immerse yourself in handpicked frequencies designed to lower your cortisol levels.</p>
+            <Button className="w-full h-12 rounded-2xl text-lg font-black bg-blue-400 text-white hover:bg-blue-500">Listen Now</Button>
           </CardContent>
         </Card>
       </section>
 
       {result.riskLevel === 'High Risk' && (
-        <Card className="border-4 border-destructive/20 bg-destructive/5 rounded-[3rem] p-4">
+        <Card className="border-4 border-red-500/50 bg-red-500/5 rounded-[3rem] p-4 text-white">
           <CardHeader className="text-center">
-            <div className="w-20 h-20 bg-destructive/10 rounded-full flex items-center justify-center mx-auto mb-4">
-              <AlertTriangle className="w-10 h-10 text-destructive" />
+            <div className="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <AlertTriangle className="w-10 h-10 text-red-500" />
             </div>
-            <CardTitle className="text-3xl font-headline text-destructive mb-2">You're Not Alone</CardTitle>
-            <CardDescription className="text-destructive font-medium text-lg">
-              Your assessment indicates you're in a high-stress or critical state. Please reach out for help.
+            <CardTitle className="text-4xl font-black font-headline text-red-500 mb-2">Urgent Care Required</CardTitle>
+            <CardDescription className="text-red-400/80 font-bold text-lg italic">
+              "Your safety is our priority. Please reach out to these resources immediately."
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col md:flex-row gap-6 justify-center pb-8">
-             <Button variant="destructive" size="lg" className="h-16 rounded-[1.5rem] text-xl px-12 font-bold shadow-lg shadow-destructive/20">Call Crisis Helpline (988)</Button>
+             <Button variant="destructive" size="lg" className="h-16 rounded-[1.5rem] text-xl px-12 font-black shadow-2xl shadow-red-500/20">Call Crisis Helpline (988)</Button>
              <Link href="/safety" className="block">
-               <Button variant="outline" size="lg" className="w-full h-16 rounded-[1.5rem] text-xl px-12 border-destructive text-destructive hover:bg-destructive/10">Visit Safety Hub</Button>
+               <Button variant="outline" size="lg" className="w-full h-16 rounded-[1.5rem] text-xl px-12 border-red-500 text-red-500 hover:bg-red-500/10 font-black">Visit Safety Hub</Button>
              </Link>
           </CardContent>
         </Card>
       )}
 
-      <section>
-        <div className="flex items-center justify-between mb-8">
-          <h3 className="text-3xl font-bold font-headline">Explore Zenova Library</h3>
-          <Button variant="link" className="text-primary font-bold">View Catalog</Button>
-        </div>
-
-        <Tabs defaultValue="all" className="w-full">
-          <TabsList className="bg-white p-1 rounded-[1.5rem] shadow-sm border border-border/50 mb-8 h-16 w-fit mx-auto md:mx-0 flex">
-            <TabsTrigger value="all" className="rounded-xl px-8 h-full text-lg data-[state=active]:bg-primary data-[state=active]:text-white">All Solutions</TabsTrigger>
-            <TabsTrigger value="mindful" className="rounded-xl px-8 h-full text-lg">Mindfulness</TabsTrigger>
-            <TabsTrigger value="active" className="rounded-xl px-8 h-full text-lg">Active</TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="all" className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {[
-              { icon: StretchHorizontal, title: "Body Scan Meditation", desc: "A 10-minute guided relaxation through every muscle group." },
-              { icon: Timer, title: "Deep Focus Session", desc: "Concentrate on one task with 25 minutes of white noise." },
-              { icon: Eye, title: "Visual Grounding", desc: "The 5-4-3-2-1 technique for high-anxiety moments." },
-              { icon: Keyboard, title: "Mental Download", desc: "A blank space to type and destroy your worries." },
-            ].map((item, i) => (
-              <div key={i} className="flex items-center gap-6 bg-white p-6 rounded-[2rem] border border-border/40 hover:border-primary/40 hover:shadow-lg transition-all cursor-pointer group">
-                <div className="w-16 h-16 rounded-2xl bg-secondary/50 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
-                  <item.icon className="w-8 h-8" />
-                </div>
-                <div>
-                  <h4 className="text-xl font-bold mb-1">{item.title}</h4>
-                  <p className="text-muted-foreground">{item.desc}</p>
-                </div>
-                <ArrowRight className="w-6 h-6 ml-auto text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-              </div>
-            ))}
-          </TabsContent>
-        </Tabs>
-      </section>
+      <div className="bg-white/5 p-10 rounded-[3rem] border border-white/10 text-center text-white">
+        <h3 className="text-2xl font-black font-headline mb-4">Recommended Protocol</h3>
+        <p className="text-white/70 max-w-2xl mx-auto italic font-medium text-lg leading-relaxed mb-8">
+          {result.recommendation}
+        </p>
+        <Link href="/dashboard">
+          <Button variant="link" className="text-accent text-lg font-black uppercase tracking-[0.2em] hover:text-white">Back to Dashboard <ArrowRight className="ml-2 w-5 h-5" /></Button>
+        </Link>
+      </div>
     </div>
   );
 }
