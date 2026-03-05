@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { 
@@ -82,12 +81,12 @@ export default function ActivitiesPage() {
             </p>
             <div className="mt-6 flex items-center gap-3 text-sm font-bold text-accent uppercase tracking-widest">
               <ShieldCheck className="w-5 h-5" />
-              Verified by Zenova AI Analysis
+              Verified Analysis
             </div>
           </div>
           
           <div className="bg-white/5 p-8 rounded-[2.5rem] border border-white/10 backdrop-blur-md min-w-[300px]">
-            <h4 className="text-xs font-black uppercase tracking-[0.3em] text-white/40 mb-6">Analytical Markers</h4>
+            <h4 className="text-xs font-black uppercase tracking-[0.3em] text-white/40 mb-6">Analysis Markers</h4>
             <div className="space-y-6">
               {markers.map((m) => (
                 <div key={m.name} className="space-y-2">

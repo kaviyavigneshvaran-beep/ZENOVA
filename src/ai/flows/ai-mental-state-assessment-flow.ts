@@ -1,6 +1,7 @@
 'use server';
 /**
  * @fileOverview Deep AI mental state assessment flow for Zenova.
+ * Includes a robust fallback mechanism to handle API key errors gracefully.
  */
 
 import { ai } from '@/ai/genkit';
@@ -73,17 +74,17 @@ export async function aiMentalStateAssessment(input: AiMentalStateAssessmentInpu
     if (!output) throw new Error('No output from AI');
     return output;
   } catch (error) {
-    console.error("AI Assessment Error:", error);
-    // Robust fallback logic for stability
+    console.error("AI Assessment Error (Using Fallback Engine):", error);
+    
+    // Robust local heuristic fallback for stability
     const total = input.answers.reduce((a, b) => a + b, 0);
-    const critical = input.answers[18] + input.answers[19];
+    const criticalScore = input.answers[18] + input.answers[19];
     
     let level: 'Normal' | 'Stress' | 'Depression' | 'High Risk' = 'Normal';
-    if (critical >= 6 || total > 65) level = 'High Risk';
+    if (criticalScore >= 6 || total > 65) level = 'High Risk';
     else if (total > 45) level = 'Depression';
     else if (total > 25) level = 'Stress';
     
-    // Calculate realistic baseline metrics from input
     return {
       riskLevel: level,
       analysis: { 
@@ -93,7 +94,9 @@ export async function aiMentalStateAssessment(input: AiMentalStateAssessmentInpu
         sleepHygiene: Math.max(100 - (((input.answers[6] + input.answers[7]) / 8) * 100), 0),
       },
       summary: `Our diagnostic engine has identified your current state as ${level}. This analysis is based on your reported levels of cognitive burden and emotional vitality.`,
-      recommendation: level === 'High Risk' ? "Please contact a professional psychiatrist immediately." : "Continue using Zenova activities to maintain and improve your mental clarity."
+      recommendation: level === 'High Risk' 
+        ? "Please contact a professional psychologist or psychiatrist immediately for urgent care." 
+        : "Continue using Zenova activities to maintain and improve your mental clarity."
     };
   }
 }
