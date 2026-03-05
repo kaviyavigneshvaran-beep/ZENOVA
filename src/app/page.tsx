@@ -1,55 +1,91 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Leaf, UserCircle, Users } from 'lucide-react';
+import { UserCircle, Users, Sparkles } from 'lucide-react';
+
+const ZenovaLogo = ({ className = "w-24 h-24" }: { className?: string }) => (
+  <svg viewBox="0 0 100 100" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="45" stroke="currentColor" strokeWidth="2" className="text-primary" />
+    <path d="M50 20C35 20 25 35 25 50C25 65 35 80 50 80C65 80 75 65 75 50C75 35 65 20 50 20Z" stroke="currentColor" strokeWidth="1.5" className="text-primary opacity-50" />
+    <path d="M50 30L55 45H70L58 55L63 70L50 60L37 70L42 55L30 45H45L50 30Z" fill="currentColor" className="text-primary" />
+    <path d="M40 50H25M75 50H60M50 25V40M50 75V60" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-accent" />
+    <circle cx="50" cy="50" r="4" fill="white" />
+  </svg>
+);
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
-      <div className="max-w-4xl w-full text-center mb-12 animate-float">
-        <div className="inline-flex items-center justify-center p-3 bg-primary rounded-3xl mb-6 shadow-lg shadow-primary/20">
-          <Leaf className="w-12 h-12 text-white" />
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 relative overflow-hidden">
+      {/* Decorative Blobs */}
+      <div className="absolute top-0 left-0 w-96 h-96 bg-primary/10 rounded-full blur-[100px] -translate-x-1/2 -translate-y-1/2" />
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-[100px] translate-x-1/2 translate-y-1/2" />
+
+      <div className="max-w-4xl w-full text-center mb-16 relative z-10">
+        <div className="inline-flex flex-col items-center gap-4 mb-8">
+          <div className="p-4 bg-white rounded-[2.5rem] shadow-2xl shadow-primary/10 animate-float">
+            <ZenovaLogo className="w-32 h-32 text-primary" />
+          </div>
+          <div className="space-y-1">
+            <h1 className="text-6xl font-black font-headline tracking-tighter text-primary">ZENOVA</h1>
+            <p className="text-xs font-bold tracking-[0.3em] text-primary/60 uppercase">AI Mental Health Early Warnings</p>
+          </div>
         </div>
-        <h1 className="text-5xl font-bold font-headline text-primary mb-4">Zenova</h1>
-        <p className="text-xl text-muted-foreground font-light max-w-lg mx-auto">
-          Your journey to inner peace begins here. AI-driven support tailored to your unique mental state.
-        </p>
+        
+        <div className="mb-10 space-y-4">
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground/80 italic animate-pulse">
+            "TAKE A DEEP BREATH, YOU ARE SAFE HERE"
+          </h2>
+          <p className="text-xl text-muted-foreground font-light max-w-2xl mx-auto leading-relaxed">
+            Your journey to inner peace starts with understanding. <br />
+            AI-driven support tailored to your unique mental state.
+          </p>
+        </div>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-8 max-w-4xl w-full">
-        <Card className="hover:shadow-xl transition-shadow border-none bg-white/50 backdrop-blur-sm">
-          <CardHeader className="text-center">
-            <div className="mx-auto bg-secondary p-4 rounded-full w-16 h-16 flex items-center justify-center mb-4">
-              <UserCircle className="w-8 h-8 text-primary" />
+      <div className="grid md:grid-cols-2 gap-8 max-w-4xl w-full relative z-10">
+        <Card className="hover:scale-[1.02] transition-all duration-300 border-none bg-card shadow-2xl shadow-primary/20 rounded-[3rem]">
+          <CardHeader className="text-center pt-10">
+            <div className="mx-auto bg-white/10 p-5 rounded-3xl w-20 h-20 flex items-center justify-center mb-6 backdrop-blur-sm">
+              <UserCircle className="w-10 h-10 text-white" />
             </div>
-            <CardTitle className="font-headline">Student Login</CardTitle>
-            <CardDescription>Access your personalized Zenova student dashboard</CardDescription>
+            <CardTitle className="font-headline text-3xl text-white">Student Entry</CardTitle>
+            <CardDescription className="text-white/70 text-lg">Access your personalized academic well-being dashboard</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <CardContent className="flex flex-col gap-4 pb-10 px-8">
             <Link href="/login/student" className="w-full">
-              <Button variant="default" className="w-full h-12 text-lg rounded-xl">Enter as Student</Button>
+              <Button size="lg" className="w-full h-16 text-xl rounded-2xl bg-white text-primary hover:bg-white/90 font-bold shadow-xl">
+                Get Started
+              </Button>
             </Link>
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-xl transition-shadow border-none bg-white/50 backdrop-blur-sm">
-          <CardHeader className="text-center">
-            <div className="mx-auto bg-accent/20 p-4 rounded-full w-16 h-16 flex items-center justify-center mb-4">
-              <Users className="w-8 h-8 text-accent-foreground" />
+        <Card className="hover:scale-[1.02] transition-all duration-300 border-none bg-secondary shadow-2xl shadow-secondary/20 rounded-[3rem]">
+          <CardHeader className="text-center pt-10">
+            <div className="mx-auto bg-white/10 p-5 rounded-3xl w-20 h-20 flex items-center justify-center mb-6 backdrop-blur-sm">
+              <Users className="w-10 h-10 text-white" />
             </div>
-            <CardTitle className="font-headline">Professional / General Login</CardTitle>
-            <CardDescription>Connect with Zenova as a professional or individual</CardDescription>
+            <CardTitle className="font-headline text-3xl text-white">General Portal</CardTitle>
+            <CardDescription className="text-white/70 text-lg">Professional support and individual mental clarity tools</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <CardContent className="flex flex-col gap-4 pb-10 px-8">
             <Link href="/login/professional" className="w-full">
-              <Button variant="outline" className="w-full h-12 text-lg rounded-xl">Enter as General User</Button>
+              <Button size="lg" variant="outline" className="w-full h-16 text-xl rounded-2xl border-white/20 bg-white/5 text-white hover:bg-white/10 font-bold backdrop-blur-md">
+                Enter Zenova
+              </Button>
             </Link>
           </CardContent>
         </Card>
       </div>
 
-      <footer className="mt-20 text-muted-foreground text-sm font-light">
-        © 2024 Zenova Solution Activities. All rights reserved.
+      <div className="mt-16 flex items-center gap-2 text-primary/40 font-bold text-sm tracking-widest uppercase relative z-10">
+        <Sparkles className="w-4 h-4" />
+        Built for Resilience
+        <Sparkles className="w-4 h-4" />
+      </div>
+
+      <footer className="mt-10 text-primary/30 text-xs font-bold uppercase tracking-widest relative z-10">
+        © 2024 ZENOVA SOLUTIONS
       </footer>
     </div>
   );
