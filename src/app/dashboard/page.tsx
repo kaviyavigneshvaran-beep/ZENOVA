@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -91,14 +90,14 @@ export default function DashboardPage() {
     if (!chatInput.trim()) return;
     setIsLoading(true);
     try {
-      const { response } = await getEmotionalSupportResponse({
+      const responseObj = await getEmotionalSupportResponse({
         message: chatInput,
         riskLevel: result?.riskLevel || 'Normal'
       });
-      setAiResponse(response);
+      setAiResponse(responseObj.response);
       setChatInput("");
       
-      const { media } = await textToSpeech(response);
+      const { media } = await textToSpeech(responseObj.response);
       setAudioUrl(media);
     } catch (error) {
       console.error(error);
@@ -248,7 +247,7 @@ export default function DashboardPage() {
                       backgroundColor: '#1e3a8a', 
                       borderRadius: '24px', 
                       border: 'none', 
-                      boxShadow: '0 20px 50px rgba(0,0,0,0.5)', 
+                      boxShadow: '0 20px 50px rgba(0,0,0,0.2)', 
                       padding: '16px',
                       color: '#fff',
                       fontWeight: 800
