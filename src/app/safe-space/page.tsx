@@ -62,8 +62,8 @@ const ENVIRONMENTS = [
     name: "Bonfire", 
     icon: Flame, 
     color: "from-orange-900 to-red-950", 
-    image: "https://picsum.photos/seed/fire-zen/1920/1080",
-    sound: "https://actions.google.com/sounds/v1/ambiences/campfire.ogg",
+    image: "https://picsum.photos/seed/bonfire-blaze/1920/1080",
+    sound: "https://image2url.com/r2/default/audio/1772736063287-38e31753-8f40-47cb-9281-3a734b5cda9d.mp3",
     quote: "Warmth for your heart, light for your path."
   },
   { 
