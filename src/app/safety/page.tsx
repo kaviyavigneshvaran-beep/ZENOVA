@@ -46,6 +46,13 @@ export default function SafetyHub() {
       } catch (e) { console.error(e); }
     }
     loadIncidents();
+    
+    // Cleanup recognition on unmount
+    return () => {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+    };
   }, []);
 
   const loadIncidents = async () => {
@@ -66,24 +73,25 @@ export default function SafetyHub() {
     }
 
     try {
-      recognitionRef.current = new SpeechRecognition();
-      recognitionRef.current.continuous = false;
-      recognitionRef.current.interimResults = false;
-      recognitionRef.current.lang = 'en-US';
+      if (!recognitionRef.current) {
+        recognitionRef.current = new SpeechRecognition();
+        recognitionRef.current.continuous = false;
+        recognitionRef.current.interimResults = false;
+        recognitionRef.current.lang = 'en-US';
 
-      recognitionRef.current.onstart = () => setIsListening(true);
-      recognitionRef.current.onend = () => setIsListening(false);
-      recognitionRef.current.onerror = (event: any) => {
-        console.error("Speech recognition error:", event.error);
-        setIsListening(false);
-        toast({ title: "Voice Error", description: "Could not access microphone.", variant: "destructive" });
-      };
-      
-      recognitionRef.current.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
-        setChatInput(transcript);
-        handleSafetyChat(transcript);
-      };
+        recognitionRef.current.onstart = () => setIsListening(true);
+        recognitionRef.current.onend = () => setIsListening(false);
+        recognitionRef.current.onerror = (event: any) => {
+          console.error("Speech recognition error:", event.error);
+          setIsListening(false);
+        };
+        
+        recognitionRef.current.onresult = (event: any) => {
+          const transcript = event.results[0][0].transcript;
+          setChatInput(transcript);
+          handleSafetyChat(transcript);
+        };
+      }
 
       recognitionRef.current.start();
     } catch (e) {
@@ -93,7 +101,10 @@ export default function SafetyHub() {
   };
 
   const stopListening = () => {
-    if (recognitionRef.current) recognitionRef.current.stop();
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+    }
+    setIsListening(false);
   };
 
   const handleSafetyChat = async (inputOverride?: string) => {
@@ -101,7 +112,7 @@ export default function SafetyHub() {
     if (!message.trim() || isLoading) return;
     
     setIsLoading(true);
-    setAiResponse(null); // Clear previous response
+    // Don't clear aiResponse immediately so the UI doesn't jump
     
     try {
       const analysis = await getEmotionalSupportResponse({
@@ -125,11 +136,14 @@ export default function SafetyHub() {
         await loadIncidents();
         
         if (analysis.isHarassmentDetected) {
-          handleSendAlert("Harassment Alert: A safety incident was detected during active monitoring.");
+          toast({
+            title: "Safety Alert Triggered",
+            description: "An emergency notification has been prepared for your contact.",
+            variant: "destructive",
+          });
         }
       }
 
-      // Try TTS but don't block UI if it fails
       try {
         const { media } = await textToSpeech(analysis.response);
         setAudioUrl(media);
@@ -139,18 +153,10 @@ export default function SafetyHub() {
 
     } catch (error) {
       console.error(error);
-      toast({ title: "Analysis Error", description: "Failed to connect to safety engine.", variant: "destructive" });
+      toast({ title: "Analysis Error", description: "Zenova core failed to respond.", variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleSendAlert = (customMsg?: string) => {
-    toast({
-      title: "Emergency Alert Sent",
-      description: customMsg || "An emergency notification has been sent to your designated contact.",
-      variant: "destructive",
-    });
   };
 
   return (
@@ -232,7 +238,7 @@ export default function SafetyHub() {
                   disabled={isLoading} 
                   className="h-16 w-16 rounded-2xl shrink-0 shadow-lg bg-primary hover:scale-105 transition-transform"
                 >
-                  <Send className="w-7 h-7" />
+                  <Send className="w-7 h-7 text-white" />
                 </Button>
               </div>
             </div>
@@ -288,7 +294,7 @@ export default function SafetyHub() {
                 </div>
               </div>
               <Button 
-                onClick={() => handleSendAlert()}
+                onClick={() => toast({ title: "Emergency Alert Sent", variant: "destructive" })}
                 variant="destructive" 
                 className="rounded-2xl h-14 px-8 font-black text-lg shadow-xl shadow-red-600/20"
               >

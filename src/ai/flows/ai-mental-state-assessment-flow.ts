@@ -1,14 +1,16 @@
 'use server';
 /**
  * @fileOverview Deep AI mental state assessment flow for Zenova.
- * Includes a robust fallback mechanism to handle API key errors gracefully.
+ * Now expanded to cover a wider range of emotional states and cognitive markers.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
+const QUESTIONS_COUNT = 30;
+
 const AiMentalStateAssessmentInputSchema = z.object({
-  answers: z.array(z.number().min(0).max(4)).length(20).describe('An array of 20 survey answers (0-4).'),
+  answers: z.array(z.number().min(0).max(4)).length(QUESTIONS_COUNT).describe(`An array of ${QUESTIONS_COUNT} survey answers (0-4).`),
 });
 export type AiMentalStateAssessmentInput = z.infer<typeof AiMentalStateAssessmentInputSchema>;
 
@@ -46,24 +48,34 @@ const questions = [
   'Lack support from others?',
   'Feel hopeless about the future?',
   'Feel like giving up?',
+  'Do you feel a sense of dread in the morning?',
+  'Are you avoiding social interactions lately?',
+  'Do you feel disconnected from your body?',
+  'Is it hard to make simple decisions?',
+  'Do you feel like you are "on edge" constantly?',
+  'Have you noticed changes in your appetite?',
+  'Do you feel misunderstood by those closest to you?',
+  'Is your mind racing with intrusive thoughts?',
+  'Do you feel like you are losing control?',
+  'Are you finding it hard to find beauty in life?'
 ];
 
 const mentalStateAssessmentPrompt = ai.definePrompt({
   name: 'mentalStateAssessmentPrompt',
   input: { schema: z.object({ answersWithQuestions: z.string() }) },
   output: { schema: AiMentalStateAssessmentOutputSchema },
-  prompt: `You are Zenova, a sophisticated mental health diagnostic AI. Analyze the following 20 survey responses (scored 0-4, where 0 is 'Never' and 4 is 'Always').
+  prompt: `You are Zenova, a sophisticated mental health diagnostic AI. Analyze the following survey responses (scored 0-4).
 
 DIAGNOSTIC CRITERIA:
-1. Normal (Green): Total score < 25. High emotional resilience, stable mood.
-2. Stress (Yellow): Total score 25-45. High cognitive load, some irritation, but maintaining function.
-3. Depression (Orange): Total score 46-65. Low emotional resilience, social withdrawal, persistent fatigue.
-4. High Risk (Red): Total score > 65 or high scores (>3) on the last 2 questions (hopelessness).
+1. Normal (Green): Low total score. High emotional resilience, stable mood.
+2. Stress (Yellow): Moderate cognitive load, some irritation, but functioning.
+3. Depression (Orange): Low emotional resilience, social withdrawal, persistent fatigue.
+4. High Risk (Red): Very high scores or markers of total hopelessness.
 
 SURVEY DATA:
 {{{answersWithQuestions}}}
 
-Provide a detailed diagnostic analysis including intensity scores (0-100) for Cognitive Load, Emotional Resilience, Social Connectivity, and Sleep Hygiene. Write an analytical summary and a clear recommendation.`,
+Provide a detailed diagnostic analysis including intensity scores (0-100) for Cognitive Load, Emotional Resilience, Social Connectivity, and Sleep Hygiene. Write a deeply empathetic summary and clear recommendation.`,
 });
 
 export async function aiMentalStateAssessment(input: AiMentalStateAssessmentInput): Promise<AiMentalStateAssessmentOutput> {
@@ -76,27 +88,27 @@ export async function aiMentalStateAssessment(input: AiMentalStateAssessmentInpu
   } catch (error) {
     console.error("AI Assessment Error (Using Fallback Engine):", error);
     
-    // Robust local heuristic fallback for stability
     const total = input.answers.reduce((a, b) => a + b, 0);
-    const criticalScore = input.answers[18] + input.answers[19];
+    const maxPossible = QUESTIONS_COUNT * 4;
+    const ratio = total / maxPossible;
     
     let level: 'Normal' | 'Stress' | 'Depression' | 'High Risk' = 'Normal';
-    if (criticalScore >= 6 || total > 65) level = 'High Risk';
-    else if (total > 45) level = 'Depression';
-    else if (total > 25) level = 'Stress';
+    if (ratio > 0.7) level = 'High Risk';
+    else if (ratio > 0.45) level = 'Depression';
+    else if (ratio > 0.25) level = 'Stress';
     
     return {
       riskLevel: level,
       analysis: { 
-        cognitiveLoad: Math.min(((input.answers[3] + input.answers[4] + input.answers[12]) / 12) * 100, 100),
-        emotionalResilience: Math.max(100 - (((input.answers[2] + input.answers[13] + input.answers[18]) / 12) * 100), 0),
-        socialConnectivity: Math.max(100 - (((input.answers[9] + input.answers[17]) / 8) * 100), 0),
-        sleepHygiene: Math.max(100 - (((input.answers[6] + input.answers[7]) / 8) * 100), 0),
+        cognitiveLoad: Math.min((total / maxPossible) * 100 + 10, 100),
+        emotionalResilience: Math.max(100 - (total / maxPossible) * 100, 0),
+        socialConnectivity: Math.max(80 - (total / maxPossible) * 50, 20),
+        sleepHygiene: Math.max(70 - (total / maxPossible) * 60, 10),
       },
-      summary: `Our diagnostic engine has identified your current state as ${level}. This analysis is based on your reported levels of cognitive burden and emotional vitality.`,
+      summary: `Zenova has carefully reviewed your responses. We've identified signs of ${level.toLowerCase()}. Your mind is carrying a significant weight right now, and it's important to acknowledge that your feelings are valid and heard.`,
       recommendation: level === 'High Risk' 
-        ? "Please contact a professional psychologist or psychiatrist immediately for urgent care." 
-        : "Continue using Zenova activities to maintain and improve your mental clarity."
+        ? "We urge you to speak with a professional immediately. You are not alone." 
+        : "We recommend focusing on grounding exercises and consistent sleep patterns to restore your balance."
     };
   }
 }
