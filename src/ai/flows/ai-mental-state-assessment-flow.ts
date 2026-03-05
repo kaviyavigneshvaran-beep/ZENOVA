@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview This file defines a Genkit flow for assessing a user's mental state
@@ -43,7 +44,7 @@ const questions = [
   'Have you been having trouble sleeping recently?', // 7 - Health
   'Even after resting, do you still feel tired?', // 8 - Health/Depression
   'Have you lost interest in things that once made you happy?', // 9 - Depression
-  'Do you sometimes feel lonely even when people are around you?', // 10 - Depression
+  'Do you sometimes feel loneliness even when people are around you?', // 10 - Depression
   'Do you feel pressure from family, studies, or work?', // 11 - Stress
   'Do you feel anxious without clearly knowing why?', // 12 - Anxiety
   'Do you often overthink small problems?', // 13 - Anxiety
@@ -61,28 +62,22 @@ const mentalStateAssessmentPrompt = ai.definePrompt({
   name: 'mentalStateAssessmentPrompt',
   input: { schema: PromptInputSchema },
   output: { schema: AiMentalStateAssessmentOutputSchema },
-  prompt: `You are an AI assistant for Zenova Solution Activities.
+  prompt: `You are an expert mental health AI analyzer. 
 Your task is to analyze a user's responses to a 20-question survey and determine their mental state risk level.
 
-You MUST assign one of the following risk levels:
-- **Normal**: Low scores across all categories. The user seems to be managing well.
-- **Stress**: Elevated scores primarily in Stress and Anxiety related questions (Q1, Q2, Q4, Q5, Q11, Q13).
-- **Depression**: High scores in questions related to loss of interest, loneliness, and persistent tiredness (Q3, Q8, Q9, Q10, Q14, Q15).
-- **High Risk**: Critically high scores, especially in questions indicating hopelessness or a desire to give up (Q19, Q20).
+CRITICAL: You MUST assign exactly one of the following risk levels based on the intensity and nature of the answers:
+1. **Normal**: Mostly "Never" (0) or "Rarely" (1) answers. The user is managing well.
+2. **Stress**: Frequent "Sometimes" (2) or "Often" (3) answers, particularly in questions related to workload, focus, and pressure (Q1, Q2, Q4, Q5, Q11, Q13).
+3. **Depression**: High scores ("Often" (3) or "Always" (4)) in questions related to loss of interest, persistent fatigue, and social withdrawal (Q3, Q8, Q9, Q10, Q14, Q15).
+4. **High Risk**: Scores of "Often" (3) or "Always" (4) in questions indicating hopelessness or a desire to give up (Q19, Q20).
 
-The user's answers are provided as a list:
+Survey Responses:
 {{{answersWithQuestions}}}
 
-Analyze the answers and calculate intensity scores (0-100%) for:
-- Stress & Pressure
-- Anxiety
-- Depression/Emotional Health
-- Sleep & Physical Health
-- Social Support
-- Focus & Digital Behavior
-- Hopelessness
-
-Provide a concise, empathetic summary of your assessment, explaining why you chose the specific risk level.`,
+Provide:
+- The riskLevel (Normal, Stress, Depression, High Risk)
+- A breakdown of pressureCategories (0-100% for Stress, Anxiety, Depression, Health, Social, Digital, Hope)
+- A concise, empathetic summary explaining the assessment.`,
 });
 
 // Flow Definition
