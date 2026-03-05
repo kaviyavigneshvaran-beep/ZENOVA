@@ -1,61 +1,60 @@
+
 'use server';
 /**
- * @fileOverview Enhanced AI companion flow for Zenova with crisis sensitivity.
+ * @fileOverview Specialized AI Safety Monitor for Zenova.
+ * Detects emotions (fear, anger, distress) and harassment patterns.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const UserMessageInputSchema = z.object({
-  message: z.string().describe("The user's message."),
+  message: z.string().describe("The user's message or transcribed speech."),
   riskLevel: z.enum(['Normal', 'Stress', 'Depression', 'High Risk']).optional().describe("User's current assessed mental state."),
 });
 export type UserMessageInput = z.infer<typeof UserMessageInputSchema>;
 
 const AIResponseOutputSchema = z.object({
-  response: z.string().describe("The AI companion's response."),
-  suggestedAction: z.string().optional().describe("A recommended next step."),
+  response: z.string().describe("The AI companion's supportive response."),
+  detectedEmotion: z.string().describe("The detected primary emotion (Fear, Anger, Distress, Sadness, Neutral)."),
+  isHarassmentDetected: z.boolean().describe("Whether any language patterns indicative of sexual harassment or abuse were found."),
+  suggestedAction: z.string().optional().describe("A recommended next step for safety."),
 });
 export type AIResponseOutput = z.infer<typeof AIResponseOutputSchema>;
 
-const aiEmotionalSupportCompanionPrompt = ai.definePrompt({
-  name: 'aiEmotionalSupportCompanionPrompt',
+const aiSafetyMonitorPrompt = ai.definePrompt({
+  name: 'aiSafetyMonitorPrompt',
   input: {schema: UserMessageInputSchema},
   output: {schema: AIResponseOutputSchema},
-  prompt: `You are Zenova, a compassionate and supportive AI companion.
-You provide deep empathy and professional-grade emotional support.
+  prompt: `You are the Zenova Safety Guardian, an AI specialized in personal safety and emotional protection.
+Analyze the following input for:
+1. EMOTION: Identify if the speaker sounds fearful, angry, distressed, or sad.
+2. HARASSMENT: Detect patterns of sexual harassment, inappropriate advances, or threatening behavior.
 
-Current User Risk Level: {{riskLevel}}
+Current Context Risk: {{riskLevel}}
 
-CATEGORIES & GUIDANCE:
-- GREEN (Normal): Keep things light, encouraging, and focused on growth.
-- YELLOW (Stress): Offer calming techniques like box breathing or grounding.
-- ORANGE (Depression): Provide deep empathy, acknowledge their burden, and gently suggest connection.
-- RED (High Risk): Be extremely supportive, calm, and prioritize safety.
+OUTPUT REQUIREMENTS:
+- If HARASSMENT is detected: Set isHarassmentDetected to true. Provide a deeply validating and supportive response. Direct them to the Consultant Emergency Login.
+- If EMOTIONAL DISTRESS (Fear/Anger/Sadness) is detected: Identify the emotion clearly. Offer immediate calming techniques.
+- RESPONSE TONE: Calm, authoritative yet warm, and prioritizing the user's immediate physical and emotional safety.
 
-SPECIAL CASES:
-- HARASSMENT/SEXUAL ASSAULT: If the user mentions harassment, assault, or feeling unsafe, prioritize deep empathy and validation. Tell them: "I am so sorry you are going through this. You are brave for speaking up. Please use our 'Psychologist Emergency Login' in the Activities Hub for professional, confidential support immediately."
-- CRISIS: If they express self-harm, provide clear supportive language and direct them to the Safety Hub.
-
-Keep responses concise but filled with warmth.
-
-User's message: {{{message}}}`,
+Input Text: {{{message}}}`,
 });
 
-const aiEmotionalSupportCompanionFlow = ai.defineFlow(
+const aiSafetyMonitorFlow = ai.defineFlow(
   {
-    name: 'aiEmotionalSupportCompanionFlow',
+    name: 'aiSafetyMonitorFlow',
     inputSchema: UserMessageInputSchema,
     outputSchema: AIResponseOutputSchema,
   },
   async input => {
-    const {output} = await aiEmotionalSupportCompanionPrompt(input);
+    const {output} = await aiSafetyMonitorPrompt(input);
     return output!;
   }
 );
 
-export async function getEmotionalSupportResponse(
+export async function getSafetyAnalysis(
   input: UserMessageInput
 ): Promise<AIResponseOutput> {
-  return aiEmotionalSupportCompanionFlow(input);
+  return aiSafetyMonitorFlow(input);
 }
