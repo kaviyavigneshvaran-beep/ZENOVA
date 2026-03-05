@@ -1,8 +1,7 @@
-
 'use server';
 /**
- * @fileOverview Specialized AI Safety Monitor for Zenova.
- * Detects emotions (fear, anger, distress) and harassment patterns.
+ * @fileOverview Specialized AI Emotional Support & Safety Monitor for Zenova.
+ * Detects emotions (fear, anger, distress) and harassment patterns while providing comfort.
  */
 
 import {ai} from '@/ai/genkit';
@@ -26,17 +25,17 @@ const aiSafetyMonitorPrompt = ai.definePrompt({
   name: 'aiSafetyMonitorPrompt',
   input: {schema: UserMessageInputSchema},
   output: {schema: AIResponseOutputSchema},
-  prompt: `You are the Zenova Safety Guardian, an AI specialized in personal safety and emotional protection.
+  prompt: `You are Zenova, a digital companion specialized in emotional support and personal safety.
 Analyze the following input for:
-1. EMOTION: Identify if the speaker sounds fearful, angry, distressed, or sad.
+1. EMOTION: Identify if the speaker sounds fearful, angry, distressed, sad, or neutral.
 2. HARASSMENT: Detect patterns of sexual harassment, inappropriate advances, or threatening behavior.
 
 Current Context Risk: {{riskLevel}}
 
 OUTPUT REQUIREMENTS:
-- If HARASSMENT is detected: Set isHarassmentDetected to true. Provide a deeply validating and supportive response. Direct them to the Consultant Emergency Login.
-- If EMOTIONAL DISTRESS (Fear/Anger/Sadness) is detected: Identify the emotion clearly. Offer immediate calming techniques.
-- RESPONSE TONE: Calm, authoritative yet warm, and prioritizing the user's immediate physical and emotional safety.
+- If HARASSMENT is detected: Set isHarassmentDetected to true. Provide a deeply validating and supportive response. Gently mention that you've logged this for their protection.
+- If EMOTIONAL DISTRESS is detected: Identify the emotion clearly. Offer immediate calming techniques or motivational comfort.
+- TONE: Calm, warm, validating, and protective. Prioritize the user's immediate emotional safety.
 
 Input Text: {{{message}}}`,
 });
@@ -53,7 +52,7 @@ const aiSafetyMonitorFlow = ai.defineFlow(
   }
 );
 
-export async function getSafetyAnalysis(
+export async function getEmotionalSupportResponse(
   input: UserMessageInput
 ): Promise<AIResponseOutput> {
   return aiSafetyMonitorFlow(input);

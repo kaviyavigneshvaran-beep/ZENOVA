@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -24,7 +23,7 @@ import {
 } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { getSafetyAnalysis } from "@/ai/flows/ai-emotional-support-companion-flow";
+import { getEmotionalSupportResponse } from "@/ai/flows/ai-emotional-support-companion-flow";
 import { textToSpeech } from "@/ai/flows/tts-flow";
 import { useToast } from "@/hooks/use-toast";
 import { logIncident, getUserIncidents, Incident } from "@/lib/incident-service";
@@ -91,7 +90,7 @@ export default function SafetyHub() {
     if (!message.trim()) return;
     setIsLoading(true);
     try {
-      const analysis = await getSafetyAnalysis({
+      const analysis = await getEmotionalSupportResponse({
         message: message,
         riskLevel: risk as any
       });
@@ -100,7 +99,6 @@ export default function SafetyHub() {
       setDetectedEmotion(analysis.detectedEmotion);
       setChatInput("");
 
-      // Log incident if harassment or high distress detected
       if (analysis.isHarassmentDetected || analysis.detectedEmotion !== 'Neutral') {
         const userId = localStorage.getItem("zenova_user_id") || "anonymous_user";
         await logIncident({
@@ -121,6 +119,7 @@ export default function SafetyHub() {
       setAudioUrl(media);
     } catch (error) {
       console.error(error);
+      toast({ title: "Analysis Error", description: "Failed to connect to safety engine.", variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
