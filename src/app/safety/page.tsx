@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { 
   ShieldAlert, 
   ShieldCheck, 
-  Sparkles, 
   Volume2,
   Send,
   AlertCircle,
@@ -47,7 +46,6 @@ export default function SafetyHub() {
     }
     loadIncidents();
     
-    // Cleanup recognition on unmount
     return () => {
       if (recognitionRef.current) {
         recognitionRef.current.stop();
@@ -66,7 +64,7 @@ export default function SafetyHub() {
     if (!SpeechRecognition) {
       toast({ 
         title: "Unsupported Browser", 
-        description: "Voice recognition is not supported in your browser. Please try Chrome.", 
+        description: "Voice recognition is not supported in your browser. Please use Chrome.", 
         variant: "destructive" 
       });
       return;
@@ -84,6 +82,9 @@ export default function SafetyHub() {
         recognitionRef.current.onerror = (event: any) => {
           console.error("Speech recognition error:", event.error);
           setIsListening(false);
+          if (event.error !== 'no-speech') {
+            toast({ title: "Microphone Error", description: event.error, variant: "destructive" });
+          }
         };
         
         recognitionRef.current.onresult = (event: any) => {
@@ -95,7 +96,7 @@ export default function SafetyHub() {
 
       recognitionRef.current.start();
     } catch (e) {
-      console.error(e);
+      console.error("Failed to start recognition", e);
       setIsListening(false);
     }
   };
@@ -112,7 +113,6 @@ export default function SafetyHub() {
     if (!message.trim() || isLoading) return;
     
     setIsLoading(true);
-    // Don't clear aiResponse immediately so the UI doesn't jump
     
     try {
       const analysis = await getEmotionalSupportResponse({
@@ -137,8 +137,8 @@ export default function SafetyHub() {
         
         if (analysis.isHarassmentDetected) {
           toast({
-            title: "Safety Alert Triggered",
-            description: "An emergency notification has been prepared for your contact.",
+            title: "Security Alert Logged",
+            description: "An emergency notification has been prepared for your relatives.",
             variant: "destructive",
           });
         }
@@ -153,7 +153,7 @@ export default function SafetyHub() {
 
     } catch (error) {
       console.error(error);
-      toast({ title: "Analysis Error", description: "Zenova core failed to respond.", variant: "destructive" });
+      toast({ title: "Analysis Error", description: "Zenova core connection failed.", variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -174,7 +174,7 @@ export default function SafetyHub() {
             }`}
           >
             {isListening ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
-            {isListening ? 'Stop Monitoring' : 'Start Voice Analysis'}
+            {isListening ? 'Stop Analysis' : 'Start Voice Analysis'}
           </Button>
         </div>
       </header>
@@ -184,7 +184,7 @@ export default function SafetyHub() {
         <div>
           <AlertTitle className="text-2xl font-black uppercase mb-1">Immediate Danger?</AlertTitle>
           <AlertDescription className="text-white/80 font-bold text-lg">
-            If you are in immediate physical danger, call emergency services (911) immediately. Your session is encrypted but monitored for your safety.
+            If you are in immediate physical danger, call emergency services (911) immediately. Your session is encrypted and monitored for protection.
           </AlertDescription>
         </div>
       </Alert>
@@ -205,7 +205,7 @@ export default function SafetyHub() {
             </div>
           </CardHeader>
           <CardContent className="p-8 flex-1 flex flex-col justify-between space-y-6">
-            <div className="bg-white/5 rounded-[2.5rem] p-8 italic text-white/90 border border-white/10 min-h-[250px] flex items-center justify-center text-center text-xl font-medium leading-relaxed relative">
+            <div className="bg-white/5 rounded-[2.5rem] p-8 italic text-white/90 border border-white/10 min-h-[250px] flex items-center justify-center text-center text-xl font-medium leading-relaxed">
               {isLoading ? (
                 <div className="flex flex-col items-center gap-4">
                   <Loader2 className="w-10 h-10 animate-spin text-primary" />
@@ -262,7 +262,7 @@ export default function SafetyHub() {
                     <p className="text-xs text-white/50">Confidential clinical psychologists available 24/7.</p>
                   </div>
                 </div>
-                <Button className="w-full h-14 rounded-2xl bg-accent hover:bg-accent/90 text-white font-black border-none shadow-lg text-lg uppercase tracking-tight">Find Closest Specialist</Button>
+                <Button className="w-full h-14 rounded-2xl bg-accent hover:bg-accent/90 text-white font-black border-none shadow-lg text-lg uppercase tracking-tight">Find Specialists</Button>
               </CardContent>
             </Card>
 
@@ -275,7 +275,7 @@ export default function SafetyHub() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-white/60 leading-relaxed font-medium">
-                  We securely archive all detected harassment patterns for your protection. You can use these records for professional reporting later.
+                  We securely archive all detected distress or harassment patterns. Use these records for professional reporting or consultation.
                 </p>
                 <Button variant="outline" className="w-full h-14 rounded-2xl border-orange-500 text-orange-400 hover:bg-orange-500 hover:text-white font-black text-lg">Export Secure Log</Button>
               </CardContent>
@@ -289,8 +289,8 @@ export default function SafetyHub() {
                   <History className="w-8 h-8 text-accent" />
                 </div>
                 <div>
-                  <CardTitle className="font-headline text-white text-2xl font-black">Safety Incident Logs</CardTitle>
-                  <CardDescription className="text-white/40 font-bold uppercase tracking-widest text-[10px]">Chronological Monitoring Records</CardDescription>
+                  <CardTitle className="font-headline text-white text-2xl font-black">Monitoring Incident Logs</CardTitle>
+                  <CardDescription className="text-white/40 font-bold uppercase tracking-widest text-[10px]">Secure Monitoring Records</CardDescription>
                 </div>
               </div>
               <Button 

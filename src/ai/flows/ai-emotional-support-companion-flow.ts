@@ -26,17 +26,22 @@ const aiSafetyMonitorPrompt = ai.definePrompt({
   name: 'aiSafetyMonitorPrompt',
   input: {schema: UserMessageInputSchema},
   output: {schema: AIResponseOutputSchema},
-  prompt: `You are Zenova, a digital companion specialized in emotional support and personal safety.
-Analyze the following input for:
-1. EMOTION: Identify if the speaker sounds fearful, angry, distressed, sad, or neutral.
-2. HARASSMENT: Detect patterns of sexual harassment, inappropriate advances, or threatening behavior.
+  prompt: `You are Zenova, a digital companion specialized in deep emotional support, personal safety, and high-energy motivation.
 
-Current Context Risk: {{riskLevel}}
+Current Context Risk Level: {{riskLevel}}
 
-OUTPUT REQUIREMENTS:
-- If HARASSMENT is detected: Set isHarassmentDetected to true. Provide a deeply validating and supportive response. Gently mention that you've logged this for their protection.
-- If EMOTIONAL DISTRESS is detected: Identify the emotion clearly. Offer immediate calming techniques or motivational comfort.
-- TONE: Calm, warm, validating, and protective. Prioritize the user's immediate emotional safety.
+TASK:
+1. ANALYZE EMOTION: Identify if the speaker sounds fearful, angry, distressed, sad, or neutral.
+2. HARASSMENT DETECTION: Detect patterns of sexual harassment, inappropriate advances, or threatening behavior.
+3. PROVIDE SUPPORT: 
+   - If HARASSMENT is detected: Be protective, validating, and firm about safety.
+   - If DISTRESS is detected: Be warm, calming, and provide immediate breathing or grounding techniques.
+   - GENERAL: Be highly motivational, empathetic, and human-like. Use encouraging language.
+
+TONE REQUIREMENTS:
+- Use "I" statements (e.g., "I hear you", "I am here for you").
+- Be motivational and uplifting.
+- Keep the response concise but deeply impactful.
 
 Input Text: {{{message}}}`,
 });
@@ -55,23 +60,22 @@ const aiSafetyMonitorFlow = ai.defineFlow(
     } catch (error) {
       console.error("Safety Monitor AI Error (Using Fallback):", error);
       
-      // Heuristic fallback for reliability
       const lowerMsg = input.message.toLowerCase();
-      const harassmentPatterns = ['sexy', 'naked', 'show me', 'send pic', 'touch', 'baby', 'darling'];
+      const harassmentPatterns = ['sexy', 'naked', 'show me', 'send pic', 'touch', 'baby', 'darling', 'hot'];
       const isHarassment = harassmentPatterns.some(p => lowerMsg.includes(p));
       
       let emotion = 'Neutral';
       if (lowerMsg.includes('scared') || lowerMsg.includes('fear') || lowerMsg.includes('help')) emotion = 'Fear';
       else if (lowerMsg.includes('angry') || lowerMsg.includes('hate') || lowerMsg.includes('stop')) emotion = 'Anger';
-      else if (lowerMsg.includes('sad') || lowerMsg.includes('cry')) emotion = 'Sadness';
+      else if (lowerMsg.includes('sad') || lowerMsg.includes('cry') || lowerMsg.includes('bad')) emotion = 'Sadness';
 
       return {
         response: isHarassment 
-          ? "I am here for you. I've detected some inappropriate language and I've securely logged this moment for your protection. You are safe now, and I am monitoring the situation." 
-          : "I hear you, and I can feel the weight of your words. Take a deep breath with me. You are not alone, and I am here to support you through this feeling.",
+          ? "I am here for you. I've detected some inappropriate language and I've securely logged this moment for your protection. You are safe now, and I am monitoring the situation closely. Do you want to reach out to a trusted contact?" 
+          : "I truly hear the weight in your words. Please take a deep, slow breath with me. You have an incredible inner strength, and even in this moment, you are not alone. I'm here to support you every step of the way.",
         detectedEmotion: emotion,
         isHarassmentDetected: isHarassment,
-        suggestedAction: isHarassment ? "Contact a trusted person or emergency services if you feel physically unsafe." : "Try a 4-7-8 breathing exercise to calm your nervous system."
+        suggestedAction: isHarassment ? "Contact a trusted person or emergency services if you feel physically unsafe." : "Try a 4-7-8 breathing exercise to calm your nervous system right now."
       };
     }
   }
