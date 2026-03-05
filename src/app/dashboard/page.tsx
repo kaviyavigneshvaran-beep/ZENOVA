@@ -15,16 +15,14 @@ import {
   ResponsiveContainer
 } from "recharts";
 import { 
-  Trophy, 
   Smartphone, 
   Moon, 
-  BrainCircuit, 
   Sparkles, 
-  ShieldAlert,
-  ArrowRight,
   MessageCircle,
   Stethoscope,
-  Heart
+  UserCircle2,
+  Heart,
+  Volume2
 } from "lucide-react";
 import Link from "next/link";
 import { AiMentalStateAssessmentOutput } from "@/ai/flows/ai-mental-state-assessment-flow";
@@ -37,6 +35,24 @@ const ZenovaLogoSmall = ({ className = "w-8 h-8" }: { className?: string }) => (
     <path d="M50 30L55 45H70L58 55L63 70L50 60L37 70L42 55L30 45H45L50 30Z" fill="currentColor" className="text-primary" />
   </svg>
 );
+
+const HumanlyAvatar = ({ mood }: { mood: string }) => {
+  const moodColors = {
+    'Happy': 'text-green-400',
+    'Concerned': 'text-yellow-400',
+    'Motivational': 'text-orange-400',
+    'Supportive': 'text-red-400'
+  }[mood] || 'text-white';
+
+  return (
+    <div className="relative inline-block">
+      <UserCircle2 className={`w-32 h-32 md:w-48 md:h-48 ${moodColors} drop-shadow-2xl`} />
+      <div className="absolute -bottom-2 -right-2 bg-white rounded-full p-2 shadow-lg">
+        <Heart className={`w-6 h-6 ${moodColors} fill-current`} />
+      </div>
+    </div>
+  );
+};
 
 export default function DashboardPage() {
   const [result, setResult] = useState<AiMentalStateAssessmentOutput | null>(null);
@@ -73,10 +89,10 @@ export default function DashboardPage() {
   };
 
   const avatarStyles = {
-    'Normal': { icon: "😊", label: "Happy", color: "text-green-400", bg: "bg-green-500/20", badge: "bg-green-500" },
-    'Stress': { icon: "😟", label: "Concerned", color: "text-yellow-400", bg: "bg-yellow-500/20", badge: "bg-yellow-500" },
-    'Depression': { icon: "💬", label: "Motivational", color: "text-orange-400", bg: "bg-orange-500/20", badge: "bg-orange-500" },
-    'High Risk': { icon: "❤️", label: "Supportive", color: "text-red-400", bg: "bg-red-500/20", badge: "bg-red-500" }
+    'Normal': { label: "Happy", color: "text-green-400", bg: "bg-green-500/20", badge: "bg-green-500" },
+    'Stress': { label: "Concerned", color: "text-yellow-400", bg: "bg-yellow-500/20", badge: "bg-yellow-500" },
+    'Depression': { label: "Motivational", color: "text-orange-400", bg: "bg-orange-500/20", badge: "bg-orange-500" },
+    'High Risk': { label: "Supportive", color: "text-red-400", bg: "bg-red-500/20", badge: "bg-red-500" }
   }[result?.riskLevel || 'Normal'];
 
   const pressureData = result ? Object.entries(result.pressureCategories).map(([name, value]) => ({ name, value })) : [
@@ -98,7 +114,7 @@ export default function DashboardPage() {
               <h1 className="text-4xl font-black font-headline text-primary">Zenova</h1>
               <Badge variant="outline" className="border-primary/20 text-primary bg-primary/5 rounded-full px-4 py-1">v1.2.0</Badge>
             </div>
-            <p className="text-primary font-bold italic text-lg">"TAKE A DEEP BREATH, YOU ARE SAFE HERE"</p>
+            <p className="text-primary font-bold italic text-lg uppercase tracking-tight">"TAKE A DEEP BREATH, YOU ARE SAFE HERE"</p>
           </div>
         </div>
         <div className="flex gap-3">
@@ -106,7 +122,7 @@ export default function DashboardPage() {
             Status: {result?.riskLevel || 'Normal'}
           </Badge>
           {result?.riskLevel === 'High Risk' && (
-            <Badge variant="destructive" className="py-2.5 px-6 rounded-2xl flex gap-2 text-sm animate-pulse border-none shadow-lg shadow-destructive/20 font-bold">
+            <Badge variant="destructive" className="py-2.5 px-6 rounded-2xl flex gap-2 text-sm animate-pulse border-none shadow-lg shadow-destructive/20 font-bold text-white">
               <Stethoscope className="w-4 h-4" />
               Priority Care
             </Badge>
@@ -117,8 +133,10 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <Card className="lg:col-span-1 border-none shadow-2xl bg-card rounded-[3rem] overflow-hidden flex flex-col group transition-all duration-500">
           <CardHeader className={`${avatarStyles.bg} p-10 text-center border-b border-white/5`}>
-            <div className="text-9xl mb-6 animate-float drop-shadow-2xl">{avatarStyles.icon}</div>
-            <CardTitle className={`text-3xl font-black font-headline text-white`}>Zenova Friend</CardTitle>
+            <div className="flex justify-center mb-6 animate-float">
+              <HumanlyAvatar mood={avatarStyles.label} />
+            </div>
+            <CardTitle className={`text-3xl font-black font-headline text-white`}>Zenova Companion</CardTitle>
             <CardDescription className="font-bold mt-2 text-white/50 uppercase tracking-[0.2em] text-[10px]">Mood: {avatarStyles.label}</CardDescription>
           </CardHeader>
           <CardContent className="p-10 flex-1 flex flex-col justify-between text-white">
@@ -128,7 +146,7 @@ export default function DashboardPage() {
               </div>
               {audioUrl && (
                 <div className="bg-white/5 rounded-2xl p-4 border border-white/10 flex items-center gap-4">
-                  <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center animate-pulse"><MessageCircle className="w-5 h-5 text-white" /></div>
+                  <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center animate-pulse"><Volume2 className="w-5 h-5 text-white" /></div>
                   <audio autoPlay src={audioUrl} className="flex-1 h-8 opacity-60" controls />
                 </div>
               )}
@@ -155,7 +173,7 @@ export default function DashboardPage() {
               </div>
               <div className="flex items-center justify-center gap-2">
                  <div className="w-1.5 h-1.5 rounded-full bg-accent animate-ping" />
-                 <p className="text-[10px] text-center text-white/30 uppercase tracking-[0.3em] font-black">AI Voice Active</p>
+                 <p className="text-[10px] text-center text-white/30 uppercase tracking-[0.3em] font-black">AI Active</p>
               </div>
             </div>
           </CardContent>
@@ -197,7 +215,7 @@ export default function DashboardPage() {
             <CardHeader className="flex flex-row items-start justify-between pb-8">
               <div>
                 <CardTitle className="font-black font-headline text-3xl text-white">Mental Pressure Detail</CardTitle>
-                <CardDescription className="text-white/40 font-bold text-sm mt-1">REAL-TIME ANALYTICS BREAKDOWN</CardDescription>
+                <CardDescription className="text-white/40 font-bold text-sm mt-1 uppercase tracking-widest">Real-time Analytics Breakdown</CardDescription>
               </div>
             </CardHeader>
             <CardContent className="h-[300px] p-0">

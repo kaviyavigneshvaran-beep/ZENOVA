@@ -6,7 +6,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { User, Mail, Phone, Calendar, Heart, ShieldCheck } from "lucide-react";
+import { User, Mail, Phone, Calendar, Heart, ShieldCheck, UserCircle2 } from "lucide-react";
 
 export default function ProfilePage() {
   const [userResult, setUserResult] = useState<any>(null);
@@ -17,72 +17,76 @@ export default function ProfilePage() {
   }, []);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8">
+    <div className="max-w-4xl mx-auto space-y-8 pb-12">
       <header>
-        <h1 className="text-4xl font-bold font-headline mb-2">Your Zenova Profile</h1>
-        <p className="text-muted-foreground">Manage your identity and mental health records.</p>
+        <h1 className="text-4xl font-black font-headline mb-2 text-primary">Your Zenova Profile</h1>
+        <p className="text-muted-foreground font-medium italic">Manage your identity and mental health records.</p>
       </header>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <Card className="md:col-span-1 border-none shadow-xl bg-white rounded-[2.5rem] overflow-hidden">
-          <CardHeader className="bg-primary/10 p-8 text-center border-b">
-             <div className="w-32 h-32 rounded-full bg-white mx-auto flex items-center justify-center text-6xl shadow-inner border-4 border-white mb-4">
-                👤
+        <Card className="md:col-span-1 border-none shadow-2xl bg-card rounded-[3rem] overflow-hidden">
+          <CardHeader className="bg-primary/20 p-8 text-center border-b border-white/10">
+             <div className="w-32 h-32 rounded-full bg-white/10 mx-auto flex items-center justify-center shadow-inner border-4 border-white/20 mb-4 animate-float">
+                <UserCircle2 className="w-24 h-24 text-white" />
              </div>
-             <CardTitle className="text-2xl font-headline">Zenova User</CardTitle>
-             <CardDescription>Member since 2024</CardDescription>
+             <CardTitle className="text-2xl font-black font-headline text-white">Zenova Explorer</CardTitle>
+             <CardDescription className="text-white/50 font-bold uppercase tracking-widest text-[10px]">Member since 2024</CardDescription>
           </CardHeader>
           <CardContent className="p-8 space-y-6">
-             <div className="flex items-center gap-3">
-                <Badge variant="outline" className="px-4 py-1.5 rounded-full border-primary text-primary">Beta Explorer</Badge>
-                <Badge className="px-4 py-1.5 rounded-full">Pro</Badge>
+             <div className="flex items-center gap-3 justify-center">
+                <Badge variant="outline" className="px-4 py-1.5 rounded-full border-primary text-primary font-bold">Beta User</Badge>
+                <Badge className="px-4 py-1.5 rounded-full bg-accent text-white font-bold">PRO</Badge>
              </div>
-             <Button className="w-full rounded-xl">Change Avatar</Button>
+             <Button className="w-full h-12 rounded-2xl bg-white text-primary hover:bg-white/90 font-black">Edit Avatar</Button>
           </CardContent>
         </Card>
 
-        <Card className="md:col-span-2 border-none shadow-xl bg-white rounded-[2.5rem]">
+        <Card className="md:col-span-2 border-none shadow-2xl bg-card rounded-[3rem]">
            <CardHeader>
-              <CardTitle className="font-headline">Personal Information</CardTitle>
+              <CardTitle className="font-black font-headline text-white text-2xl">Personal Information</CardTitle>
            </CardHeader>
-           <CardContent className="p-8 pt-0 space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                 <div className="space-y-1">
-                    <p className="text-xs font-bold text-muted-foreground flex items-center gap-2 uppercase tracking-wider"><User className="w-3 h-3" /> Full Name</p>
-                    <p className="text-lg font-medium">Alex Doe</p>
+           <CardContent className="p-8 pt-0 space-y-8">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 text-white">
+                 <div className="space-y-2">
+                    <p className="text-[10px] font-black text-white/40 flex items-center gap-2 uppercase tracking-[0.2em]"><User className="w-3 h-3" /> Full Name</p>
+                    <p className="text-xl font-bold">Zenova User</p>
                  </div>
-                 <div className="space-y-1">
-                    <p className="text-xs font-bold text-muted-foreground flex items-center gap-2 uppercase tracking-wider"><Phone className="w-3 h-3" /> Phone</p>
-                    <p className="text-lg font-medium">+1 (555) 000-0000</p>
+                 <div className="space-y-2">
+                    <p className="text-[10px] font-black text-white/40 flex items-center gap-2 uppercase tracking-[0.2em]"><Phone className="w-3 h-3" /> Phone</p>
+                    <p className="text-xl font-bold">+1 (555) 000-0000</p>
                  </div>
               </div>
 
-              <Separator />
+              <Separator className="bg-white/10" />
 
-              <div className="space-y-4">
-                 <h4 className="font-headline font-bold text-xl flex items-center gap-2">
-                    <Heart className="w-5 h-5 text-primary" /> 
+              <div className="space-y-6">
+                 <h4 className="font-black font-headline text-2xl flex items-center gap-3 text-white">
+                    <Heart className="w-6 h-6 text-primary fill-current" /> 
                     Latest Health Insight
                  </h4>
-                 <div className="p-6 bg-secondary/20 rounded-2xl border">
-                    <div className="flex items-center justify-between mb-4">
-                       <span className="text-sm font-bold uppercase tracking-widest text-muted-foreground">Current Level</span>
-                       <Badge className={`px-4 py-1 rounded-full ${userResult?.riskLevel === 'High Risk' ? 'bg-red-500' : 'bg-green-500'}`}>
+                 <div className="p-8 bg-white/5 rounded-[2rem] border border-white/10 shadow-inner">
+                    <div className="flex items-center justify-between mb-6">
+                       <span className="text-[10px] font-black uppercase tracking-[0.3em] text-white/40">Current Risk Level</span>
+                       <Badge className={`px-6 py-2 rounded-full font-black border-none text-white shadow-lg ${
+                         userResult?.riskLevel === 'High Risk' ? 'bg-red-500' : 
+                         userResult?.riskLevel === 'Depression' ? 'bg-orange-500' : 
+                         userResult?.riskLevel === 'Stress' ? 'bg-yellow-500' : 'bg-green-500'
+                       }`}>
                           {userResult?.riskLevel || "Not Analyzed"}
                        </Badge>
                     </div>
-                    <p className="text-muted-foreground leading-relaxed italic">
+                    <p className="text-white/80 leading-relaxed italic text-lg font-medium">
                        {userResult?.summary || "Take your first survey to generate your mental health baseline."}
                     </p>
                  </div>
               </div>
 
               <div className="flex items-center gap-4 pt-4">
-                 <div className="flex-1 p-4 bg-accent/10 rounded-2xl border border-accent/20 flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-accent-foreground shadow-sm"><ShieldCheck className="w-5 h-5" /></div>
+                 <div className="flex-1 p-6 bg-accent/10 rounded-2xl border border-accent/20 flex items-center gap-5">
+                    <div className="w-14 h-14 rounded-2xl bg-white/10 flex items-center justify-center text-accent shadow-lg"><ShieldCheck className="w-8 h-8" /></div>
                     <div>
-                       <p className="text-xs font-bold text-muted-foreground uppercase">Privacy Status</p>
-                       <p className="text-sm font-bold">End-to-End Encrypted</p>
+                       <p className="text-[10px] font-black text-white/40 uppercase tracking-widest">Privacy Protocol</p>
+                       <p className="text-base font-black text-white">End-to-End Encrypted</p>
                     </div>
                  </div>
               </div>
