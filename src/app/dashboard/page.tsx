@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -21,7 +22,8 @@ import {
   Stethoscope,
   Volume2,
   Heart,
-  Send
+  Send,
+  Activity
 } from "lucide-react";
 import { AiMentalStateAssessmentOutput } from "@/ai/flows/ai-mental-state-assessment-flow";
 import { getEmotionalSupportResponse } from "@/ai/flows/ai-emotional-support-companion-flow";
@@ -91,7 +93,7 @@ export default function DashboardPage() {
     try {
       const { response } = await getEmotionalSupportResponse({
         message: chatInput,
-        riskLevel: result?.riskLevel
+        riskLevel: result?.riskLevel || 'Normal'
       });
       setAiResponse(response);
       setChatInput("");
