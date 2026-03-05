@@ -7,7 +7,6 @@ import { Progress } from "@/components/ui/progress";
 import { 
   Wind, 
   Heart, 
-  Music,
   AlertTriangle,
   ArrowRight,
   BrainCircuit,
@@ -16,7 +15,8 @@ import {
   MoonStar,
   Activity,
   Stethoscope,
-  Lock
+  Lock,
+  PlayCircle
 } from "lucide-react";
 import Link from "next/link";
 import { AiMentalStateAssessmentOutput } from "@/ai/flows/ai-mental-state-assessment-flow";
@@ -29,7 +29,6 @@ export default function ActivitiesPage() {
     if (savedResult) {
       try {
         const parsed = JSON.parse(savedResult);
-        // Defensive check for legacy data
         if (parsed && !parsed.analysis) {
           parsed.analysis = { cognitiveLoad: 0, emotionalResilience: 0, socialConnectivity: 0, sleepHygiene: 0 };
         }
@@ -134,45 +133,52 @@ export default function ActivitiesPage() {
         </div>
       </header>
 
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <Card className="border-none shadow-2xl bg-card rounded-[2.5rem] overflow-hidden group hover:-translate-y-2 transition-all duration-300 text-white">
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <Card className="border-none shadow-2xl bg-card rounded-[2.5rem] overflow-hidden group hover:-translate-y-2 transition-all duration-300 text-white flex flex-col">
           <CardHeader className="bg-primary/20 p-8 pb-4">
             <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
               <Wind className="w-8 h-8 text-primary" />
             </div>
             <CardTitle className="text-2xl font-black font-headline text-white">Respiratory Reset</CardTitle>
           </CardHeader>
-          <CardContent className="p-8 pt-4">
-            <p className="text-white/60 mb-6 font-medium">{riskStyles.respiratory}</p>
-            <Button className="w-full h-12 rounded-2xl text-lg font-black bg-white text-primary hover:bg-white/90">Start Exercise</Button>
+          <CardContent className="p-8 pt-4 flex-1 flex flex-col gap-6">
+            <p className="text-white/60 font-medium">{riskStyles.respiratory}</p>
+            <div className="relative aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-lg">
+              <iframe 
+                src="https://www.youtube.com/embed/_fqr8XNubEI" 
+                title="Respiratory Reset Guide"
+                className="absolute inset-0 w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                allowFullScreen
+              ></iframe>
+            </div>
+            <Button className="w-full h-14 rounded-2xl text-lg font-black bg-white text-primary hover:bg-white/90 mt-auto gap-2">
+              <PlayCircle className="w-5 h-5" /> Start Exercise
+            </Button>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-2xl bg-card rounded-[2.5rem] overflow-hidden group hover:-translate-y-2 transition-all duration-300 text-white">
+        <Card className="border-none shadow-2xl bg-card rounded-[2.5rem] overflow-hidden group hover:-translate-y-2 transition-all duration-300 text-white flex flex-col">
           <CardHeader className="bg-accent/20 p-8 pb-4">
             <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
               <Heart className="w-8 h-8 text-accent" />
             </div>
             <CardTitle className="text-2xl font-black font-headline text-white">Gratitude Flow</CardTitle>
           </CardHeader>
-          <CardContent className="p-8 pt-4">
-            <p className="text-white/60 mb-6 font-medium">{riskStyles.gratitude}</p>
-            <Button className="w-full h-12 rounded-2xl text-lg font-black bg-accent text-white hover:bg-accent/90">Begin Journaling</Button>
-          </CardContent>
-        </Card>
-
-        <Card className="border-none shadow-2xl bg-card rounded-[2.5rem] overflow-hidden group hover:-translate-y-2 transition-all duration-300 text-white">
-          <CardHeader className="bg-blue-500/20 p-8 pb-4">
-            <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
-              <Music className="w-8 h-8 text-blue-400" />
+          <CardContent className="p-8 pt-4 flex-1 flex flex-col gap-6">
+            <p className="text-white/60 font-medium">{riskStyles.gratitude}</p>
+            <div className="relative aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-lg">
+              <iframe 
+                src="https://www.youtube.com/embed/XtWOYRSr9bw" 
+                title="Gratitude Flow Guide"
+                className="absolute inset-0 w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                allowFullScreen
+              ></iframe>
             </div>
-            <CardTitle className="text-2xl font-black font-headline text-white">Soundscapes</CardTitle>
-          </CardHeader>
-          <CardContent className="p-8 pt-4">
-            <p className="text-white/60 mb-6 font-medium">Immerse yourself in handpicked frequencies designed to lower your cortisol levels.</p>
-            <Link href="/safe-space">
-              <Button className="w-full h-12 rounded-2xl text-lg font-black bg-blue-400 text-white hover:bg-blue-500">Listen Now</Button>
-            </Link>
+            <Button className="w-full h-14 rounded-2xl text-lg font-black bg-accent text-white hover:bg-accent/90 mt-auto gap-2">
+              <PlayCircle className="w-5 h-5" /> Begin Journaling
+            </Button>
           </CardContent>
         </Card>
       </section>
