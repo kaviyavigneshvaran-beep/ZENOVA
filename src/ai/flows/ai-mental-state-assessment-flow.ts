@@ -72,7 +72,7 @@ The user's answers are provided as an array of numbers, where each index corresp
 
 Here are the questions and the user's answers:
 {{#each answers as |answer index|}}
-  Q{{add index 1}}: ${questions[index]} - Answer: {{answer}}
+  Q{{add index 1}}: {{getQuestion index}} - Answer: {{answer}}
 {{/each}}
 
 Analyze the answers and calculate intensity scores for the following categories:
@@ -94,7 +94,8 @@ Ensure the 'pressureCategories' in your output JSON uses the exact category name
 Provide a concise, empathetic summary of your assessment, explaining the assigned risk level and highlighting 1-2 most impactful pressure categories.
 `,
   helpers: {
-    add: (a: number, b: number) => a + b
+    add: (a: number, b: number) => a + b,
+    getQuestion: (index: number) => questions[index]
   }
 });
 
