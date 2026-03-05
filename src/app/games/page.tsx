@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef } from "react";
@@ -12,8 +13,12 @@ export default function GamesPage() {
 
   const popBubble = (id: number) => {
     if (popAudioRef.current) {
+      // Force reload or reset for instant feedback
       popAudioRef.current.currentTime = 0;
-      popAudioRef.current.play().catch(() => {});
+      const playPromise = popAudioRef.current.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(e => console.error("Pop sound failed", e));
+      }
     }
     setBubbles(bubbles.filter(b => b !== id));
     setPoppedCount(prev => prev + 1);
@@ -26,7 +31,8 @@ export default function GamesPage() {
 
   return (
     <div className="space-y-8 bg-background min-h-screen">
-      <audio ref={popAudioRef} src="https://actions.google.com/sounds/v1/foley/beads_pop.ogg" />
+      {/* Pop sound source */}
+      <audio ref={popAudioRef} src="https://actions.google.com/sounds/v1/foley/beads_pop.ogg" preload="auto" />
       
       <div className="pt-8">
         <h1 className="text-4xl font-black font-headline mb-2 text-blue-900">Mood Booster Zone</h1>

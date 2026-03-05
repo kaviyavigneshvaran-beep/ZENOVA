@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -89,10 +90,20 @@ export default function SafeSpacePage() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    if (isPlaying && audioRef.current) {
-      audioRef.current.play().catch(() => setIsPlaying(false));
-    } else {
-      audioRef.current?.pause();
+    if (audioRef.current) {
+      // When environment changes, force reload the audio source
+      audioRef.current.load();
+      if (isPlaying) {
+        const playPromise = audioRef.current.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(error => {
+            console.error("Playback failed:", error);
+            setIsPlaying(false);
+          });
+        }
+      } else {
+        audioRef.current.pause();
+      }
     }
   }, [activeEnv, isPlaying]);
 
@@ -102,7 +113,6 @@ export default function SafeSpacePage() {
     <div className="fixed inset-0 z-50 overflow-hidden flex flex-col bg-background">
       <audio ref={audioRef} src={activeEnv.sound} loop />
       
-      {/* Background Image with Overlay */}
       <div className="absolute inset-0 transition-all duration-1000">
         <Image 
           src={activeEnv.image} 
@@ -110,12 +120,12 @@ export default function SafeSpacePage() {
           fill 
           className="object-cover transition-opacity duration-1000"
           priority
+          data-ai-hint="peaceful landscape"
         />
         <div className={`absolute inset-0 bg-gradient-to-t ${activeEnv.color} opacity-40 mix-blend-multiply`} />
         <div className="absolute inset-0 bg-primary/20 backdrop-blur-[2px]" />
       </div>
 
-      {/* Header Overlay */}
       <div className="relative z-10 p-8 flex justify-between items-center text-white">
         <Link href="/dashboard" className="flex items-center gap-2 hover:bg-white/10 px-4 py-2 rounded-xl transition-all">
           <ArrowLeft className="w-5 h-5" />
@@ -133,7 +143,6 @@ export default function SafeSpacePage() {
         </div>
       </div>
 
-      {/* Content Overlay */}
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-6 text-center text-white">
         <div className="mt-16 max-w-2xl animate-in fade-in slide-in-from-bottom-8 duration-1000">
           <h2 className="text-5xl md:text-7xl font-black font-headline mb-6 drop-shadow-2xl">{activeEnv.name}</h2>
@@ -153,7 +162,6 @@ export default function SafeSpacePage() {
         </div>
       </div>
 
-      {/* Selector Overlay */}
       <div className="relative z-10 p-8 bg-card/40 backdrop-blur-3xl border-t border-white/10">
         <div className="max-w-6xl mx-auto flex flex-col items-center gap-6">
           <p className="text-white/60 text-[10px] font-black uppercase tracking-[0.4em]">Choose Your Haven</p>
