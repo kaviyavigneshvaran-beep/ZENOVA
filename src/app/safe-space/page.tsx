@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -22,7 +21,7 @@ const ENVIRONMENTS = [
     id: "beach", 
     name: "Ocean Beach", 
     icon: Waves, 
-    color: "from-blue-400 to-cyan-500", 
+    color: "from-blue-600 to-cyan-800", 
     image: "https://picsum.photos/seed/beach-zen/1920/1080",
     quote: "The waves are whispering peace to your soul."
   },
@@ -30,7 +29,7 @@ const ENVIRONMENTS = [
     id: "forest", 
     name: "Deep Forest", 
     icon: Trees, 
-    color: "from-green-500 to-emerald-700", 
+    color: "from-blue-900 to-emerald-900", 
     image: "https://picsum.photos/seed/forest-zen/1920/1080",
     quote: "Breathe in the ancient silence of the woods."
   },
@@ -38,7 +37,7 @@ const ENVIRONMENTS = [
     id: "rain", 
     name: "Gentle Rain", 
     icon: CloudRain, 
-    color: "from-slate-600 to-slate-800", 
+    color: "from-blue-800 to-slate-900", 
     image: "https://picsum.photos/seed/rain-zen/1920/1080",
     quote: "Every drop washes away a small worry."
   },
@@ -46,7 +45,7 @@ const ENVIRONMENTS = [
     id: "night", 
     name: "Starry Night", 
     icon: Moon, 
-    color: "from-indigo-900 to-black", 
+    color: "from-blue-950 to-blue-900", 
     image: "https://picsum.photos/seed/night-zen/1920/1080",
     quote: "The universe is vast, and you are exactly where you need to be."
   },
@@ -67,8 +66,8 @@ export default function SafeSpacePage() {
           className="object-cover transition-opacity duration-1000"
           data-ai-hint="peaceful landscape"
         />
-        <div className={`absolute inset-0 bg-gradient-to-t ${activeEnv.color} opacity-30 mix-blend-multiply`} />
-        <div className="absolute inset-0 bg-black/40" />
+        <div className={`absolute inset-0 bg-gradient-to-t ${activeEnv.color} opacity-40 mix-blend-multiply`} />
+        <div className="absolute inset-0 bg-primary/20 backdrop-blur-[2px]" />
       </div>
 
       {/* Header Overlay */}
@@ -103,7 +102,7 @@ export default function SafeSpacePage() {
           <Button 
             size="lg" 
             onClick={() => setIsBreathing(!isBreathing)}
-            className="rounded-full px-12 h-16 text-xl bg-white text-black hover:bg-white/90"
+            className="rounded-full px-12 h-16 text-xl bg-white text-primary hover:bg-white/90"
           >
             {isBreathing ? "Stop Practice" : "Begin Breathing"}
           </Button>
@@ -111,7 +110,7 @@ export default function SafeSpacePage() {
       </div>
 
       {/* Selector Overlay */}
-      <div className="relative z-10 p-8 bg-black/20 backdrop-blur-xl border-t border-white/10">
+      <div className="relative z-10 p-8 bg-primary/20 backdrop-blur-xl border-t border-white/10">
         <div className="max-w-4xl mx-auto flex flex-col items-center gap-6">
           <p className="text-white/60 text-xs font-bold uppercase tracking-[0.2em]">Select Your Haven</p>
           <div className="flex flex-wrap justify-center gap-4">
@@ -121,7 +120,7 @@ export default function SafeSpacePage() {
                 onClick={() => setActiveEnv(env)}
                 className={`flex items-center gap-3 px-6 py-4 rounded-2xl transition-all border ${
                   activeEnv.id === env.id 
-                    ? 'bg-white text-black border-white shadow-xl scale-105' 
+                    ? 'bg-white text-primary border-white shadow-xl scale-105' 
                     : 'bg-white/10 text-white border-white/10 hover:bg-white/20'
                 }`}
               >

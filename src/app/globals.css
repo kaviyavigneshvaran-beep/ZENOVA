@@ -4,24 +4,24 @@
 
 @layer base {
   :root {
-    --background: 222 47% 11%; /* Deep Navy Blue background */
+    --background: 217 91% 12%; /* Vibrant Dark Blue background */
     --foreground: 0 0% 100%; /* Pure White Font #FFFFFF */
-    --card: 222 47% 13%;
+    --card: 217 91% 15%;
     --card-foreground: 0 0% 100%;
-    --popover: 222 47% 13%;
+    --popover: 217 91% 15%;
     --popover-foreground: 0 0% 100%;
     --primary: 217 91% 60%; /* Vibrant Blue */
     --primary-foreground: 0 0% 100%;
-    --secondary: 222 47% 20%;
+    --secondary: 217 91% 25%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 222 47% 20%;
-    --muted-foreground: 215 20% 65%;
+    --muted: 217 91% 20%;
+    --muted-foreground: 215 20% 75%;
     --accent: 217 91% 60%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 222 47% 25%;
-    --input: 222 47% 25%;
+    --border: 217 91% 30%;
+    --input: 217 91% 30%;
     --ring: 217 91% 60%;
     --radius: 1rem;
     --chart-1: 217 91% 60%;
