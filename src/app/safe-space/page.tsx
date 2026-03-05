@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { 
   Waves, 
@@ -53,7 +54,7 @@ const ENVIRONMENTS = [
     icon: Moon, 
     color: "from-blue-950 to-blue-900", 
     image: "https://picsum.photos/seed/night-zen/1920/1080",
-    sound: "https://actions.google.com/sounds/v1/ambiences/night_ambience.ogg",
+    sound: "https://image2url.com/r2/default/audio/1772735710012-322f30d4-cbaa-4599-9714-4707f6612b52.mp3",
     quote: "The universe is vast, and you are exactly where you need to be."
   },
   { 
@@ -86,12 +87,23 @@ const ENVIRONMENTS = [
 ];
 
 export default function SafeSpacePage() {
+  const router = useRouter();
   const [activeEnv, setActiveEnv] = useState(ENVIRONMENTS[0]);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isAuthorized, setIsAuthorized] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    if (audioRef.current) {
+    const userType = localStorage.getItem("zenova_user_type");
+    if (!userType) {
+      router.push("/");
+    } else {
+      setIsAuthorized(true);
+    }
+  }, [router]);
+
+  useEffect(() => {
+    if (audioRef.current && isAuthorized) {
       const wasPlaying = isPlaying;
       audioRef.current.pause();
       audioRef.current.src = activeEnv.sound;
@@ -100,7 +112,7 @@ export default function SafeSpacePage() {
         audioRef.current.play().catch(() => setIsPlaying(false));
       }
     }
-  }, [activeEnv.id]);
+  }, [activeEnv.id, isAuthorized]);
 
   const togglePlay = () => {
     if (!audioRef.current) return;
@@ -111,6 +123,17 @@ export default function SafeSpacePage() {
       audioRef.current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
     }
   };
+
+  if (!isAuthorized) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center bg-background">
+        <div className="animate-pulse flex flex-col items-center gap-4">
+          <div className="w-12 h-12 bg-primary/20 rounded-full" />
+          <p className="text-primary font-black uppercase tracking-widest text-xs">Authenticating Safe Space Session...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden flex flex-col bg-background">
