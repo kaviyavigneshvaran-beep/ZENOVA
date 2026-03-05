@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +33,7 @@ export default function SafetyHub() {
   const [detectedEmotion, setDetectedEmotion] = useState<string | null>(null);
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [risk, setRisk] = useState<string>("Normal");
+  const [summary, setSummary] = useState<string>("");
   const { toast } = useToast();
   const recognitionRef = useRef<any>(null);
 
@@ -42,6 +43,7 @@ export default function SafetyHub() {
       try {
         const parsed = JSON.parse(saved);
         setRisk(parsed.riskLevel || "Normal");
+        setSummary(parsed.summary || "");
       } catch (e) { console.error(e); }
     }
     loadIncidents();
@@ -59,58 +61,7 @@ export default function SafetyHub() {
     setIncidents(data);
   };
 
-  const startListening = () => {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      toast({ 
-        title: "Unsupported Browser", 
-        description: "Voice recognition is not supported in your browser. Please use Chrome.", 
-        variant: "destructive" 
-      });
-      return;
-    }
-
-    try {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-      }
-      
-      const recognition = new SpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.lang = 'en-US';
-
-      recognition.onstart = () => setIsListening(true);
-      recognition.onend = () => setIsListening(false);
-      recognition.onerror = (event: any) => {
-        console.error("Speech recognition error:", event.error);
-        setIsListening(false);
-        if (event.error !== 'no-speech') {
-          toast({ title: "Microphone Error", description: event.error, variant: "destructive" });
-        }
-      };
-      
-      recognition.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
-        handleSafetyChat(transcript);
-      };
-
-      recognitionRef.current = recognition;
-      recognition.start();
-    } catch (e) {
-      console.error("Failed to start recognition", e);
-      setIsListening(false);
-    }
-  };
-
-  const stopListening = () => {
-    if (recognitionRef.current) {
-      recognitionRef.current.stop();
-    }
-    setIsListening(false);
-  };
-
-  const handleSafetyChat = async (inputOverride?: string) => {
+  const handleSafetyChat = useCallback(async (inputOverride?: string) => {
     const message = inputOverride || chatInput;
     if (!message.trim() || isLoading) return;
     
@@ -119,14 +70,15 @@ export default function SafetyHub() {
     try {
       const analysis = await getEmotionalSupportResponse({
         message: message,
-        riskLevel: risk as any
+        riskLevel: risk as any,
+        assessmentSummary: summary
       });
 
       setAiResponse(analysis.response);
       setDetectedEmotion(analysis.detectedEmotion);
       setChatInput("");
 
-      if (analysis.isHarassmentDetected || analysis.detectedEmotion !== 'Neutral') {
+      if (analysis.isHarassmentDetected || (analysis.detectedEmotion !== 'Neutral' && analysis.detectedEmotion !== 'Sadness')) {
         const userId = localStorage.getItem("zenova_user_id") || "anonymous_user";
         await logIncident({
           userId,
@@ -159,6 +111,57 @@ export default function SafetyHub() {
     } finally {
       setIsLoading(false);
     }
+  }, [chatInput, isLoading, risk, summary, toast]);
+
+  const startListening = () => {
+    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      toast({ 
+        title: "Unsupported Browser", 
+        description: "Voice recognition is not supported in your browser. Please use Chrome.", 
+        variant: "destructive" 
+      });
+      return;
+    }
+
+    try {
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
+      }
+      
+      const recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
+
+      recognition.onstart = () => setIsListening(true);
+      recognition.onend = () => setIsListening(false);
+      recognition.onerror = (event: any) => {
+        console.error("Speech recognition error:", event.error);
+        setIsListening(false);
+        if (event.error !== 'no-speech' && event.error !== 'aborted') {
+          toast({ title: "Microphone Error", description: event.error, variant: "destructive" });
+        }
+      };
+      
+      recognition.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        handleSafetyChat(transcript);
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch (e) {
+      console.error("Failed to start recognition", e);
+      setIsListening(false);
+    }
+  };
+
+  const stopListening = () => {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+    }
+    setIsListening(false);
   };
 
   return (
@@ -176,7 +179,7 @@ export default function SafetyHub() {
             }`}
           >
             {isListening ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
-            {isListening ? 'Stop Analysis' : 'Start Voice Analysis'}
+            {isListening ? 'Listening...' : 'Start Voice Analysis'}
           </Button>
         </div>
       </header>

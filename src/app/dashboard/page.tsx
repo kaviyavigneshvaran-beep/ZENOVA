@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -82,9 +81,6 @@ export default function DashboardPage() {
     if (savedResult) {
       try {
         const parsed = JSON.parse(savedResult);
-        if (parsed && !parsed.analysis) {
-          parsed.analysis = { cognitiveLoad: 45, emotionalResilience: 60, socialConnectivity: 55, sleepHygiene: 40 };
-        }
         setResult(parsed);
       } catch (e) {
         console.error("Failed to parse local mental health results", e);
@@ -93,12 +89,13 @@ export default function DashboardPage() {
   }, []);
 
   const handleChat = async () => {
-    if (!chatInput.trim()) return;
+    if (!chatInput.trim() || isLoading) return;
     setIsLoading(true);
     try {
       const responseObj = await getEmotionalSupportResponse({
         message: chatInput,
-        riskLevel: result?.riskLevel || 'Normal'
+        riskLevel: result?.riskLevel || 'Normal',
+        assessmentSummary: result?.summary
       });
       setAiResponse(responseObj.response);
       setChatInput("");
@@ -169,9 +166,9 @@ export default function DashboardPage() {
           <CardContent className="p-10 flex-1 flex flex-col justify-between">
             <div className="space-y-6">
               <div className="p-6 bg-white/5 rounded-3xl italic text-lg text-white/90 border border-white/10 backdrop-blur-xl shadow-inner min-h-[150px] flex items-center justify-center text-center">
-                {aiResponse || "Hi! I'm your digital companion. How is your heart feeling today?"}
+                {isLoading ? "Zenova is listening..." : aiResponse || "Hi! I'm your digital companion. How is your heart feeling today?"}
               </div>
-              {audioUrl && (
+              {audioUrl && !isLoading && (
                 <div className="bg-white/5 rounded-2xl p-4 border border-white/10 flex items-center gap-4">
                   <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center animate-pulse"><Volume2 className="w-5 h-5 text-white" /></div>
                   <audio autoPlay src={audioUrl} className="flex-1 h-8 opacity-60" controls />
@@ -188,6 +185,7 @@ export default function DashboardPage() {
                   placeholder="Tell me anything..."
                   className="flex-1 bg-white/5 rounded-2xl px-6 py-4 text-base focus:outline-none focus:ring-2 focus:ring-primary border border-white/10 text-white placeholder:text-white/30 transition-all"
                   onKeyDown={(e) => e.key === 'Enter' && handleChat()}
+                  disabled={isLoading}
                 />
                 <Button 
                   size="icon" 

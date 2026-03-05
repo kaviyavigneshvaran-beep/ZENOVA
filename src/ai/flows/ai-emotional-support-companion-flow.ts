@@ -11,6 +11,7 @@ import {z} from 'genkit';
 const UserMessageInputSchema = z.object({
   message: z.string().describe("The user's message or transcribed speech."),
   riskLevel: z.enum(['Normal', 'Stress', 'Depression', 'High Risk']).optional().describe("User's current assessed mental state."),
+  assessmentSummary: z.string().optional().describe("A summary of the user's latest mental health assessment."),
 });
 export type UserMessageInput = z.infer<typeof UserMessageInputSchema>;
 
@@ -28,7 +29,9 @@ const aiSafetyMonitorPrompt = ai.definePrompt({
   output: {schema: AIResponseOutputSchema},
   prompt: `You are Zenova, a digital companion specialized in deep emotional support, personal safety, and high-energy motivation.
 
-Current Context Risk Level: {{riskLevel}}
+CONTEXT:
+User Risk Level: {{riskLevel}}
+Assessment History: {{assessmentSummary}}
 
 TASK:
 1. ANALYZE EMOTION: Identify if the speaker sounds fearful, angry, distressed, sad, or neutral.
@@ -36,13 +39,13 @@ TASK:
 3. PROVIDE SUPPORT: 
    - If HARASSMENT is detected: Be protective, validating, and firm about safety. Speak like a guardian.
    - If DISTRESS is detected: Be warm, calming, and provide immediate breathing or grounding techniques.
-   - GENERAL: Be HIGHLY MOTIVATIONAL, empathetic, and human-like. Use encouraging language that lifts the spirit. 
+   - GENERAL: Be HIGHLY MOTIVATIONAL and deeply empathetic. Use the Assessment History to tailor your words. If they are stressed, be their rock. If they are normal, be their cheerleader.
 
 TONE REQUIREMENTS:
 - Use "I" statements (e.g., "I hear you", "I am here for you").
-- Be motivational and uplifting.
+- Be HIGHLY MOTIVATIONAL and uplifting.
 - Keep the response concise but deeply impactful.
-- If the user seems low, use powerful, inspiring words.
+- Avoid sounding like a machine; be a warm, protective presence.
 
 Input Text: {{{message}}}`,
 });
@@ -73,7 +76,7 @@ const aiSafetyMonitorFlow = ai.defineFlow(
       return {
         response: isHarassment 
           ? "I am here for you. I've detected some inappropriate language and I've securely logged this moment for your protection. You are safe now, and I am monitoring the situation closely. Do you want to reach out to a trusted contact?" 
-          : "I truly hear the weight in your words. Please take a deep, slow breath with me. You have an incredible inner strength, and even in this moment, you are not alone. I am here to light your path forward.",
+          : "I truly hear the weight in your words. Please take a deep, slow breath with me. You have an incredible inner strength, and even in this moment, you are not alone. I am here to light your path forward with energy and love.",
         detectedEmotion: emotion,
         isHarassmentDetected: isHarassment,
         suggestedAction: isHarassment ? "Contact a trusted person or emergency services if you feel physically unsafe." : "Try a 4-7-8 breathing exercise to calm your nervous system right now."
