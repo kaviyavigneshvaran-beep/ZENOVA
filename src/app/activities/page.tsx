@@ -14,7 +14,9 @@ import {
   ShieldCheck,
   Users,
   MoonStar,
-  Activity
+  Activity,
+  Stethoscope,
+  Lock
 } from "lucide-react";
 import Link from "next/link";
 import { AiMentalStateAssessmentOutput } from "@/ai/flows/ai-mental-state-assessment-flow";
@@ -27,7 +29,6 @@ export default function ActivitiesPage() {
     if (savedResult) {
       try {
         const parsed = JSON.parse(savedResult);
-        // Ensure analysis exists to prevent runtime crashes
         if (parsed && !parsed.analysis) {
           parsed.analysis = { cognitiveLoad: 0, emotionalResilience: 0, socialConnectivity: 0, sleepHygiene: 0 };
         }
@@ -46,9 +47,9 @@ export default function ActivitiesPage() {
             <AlertTriangle className="w-10 h-10 text-primary" />
           </div>
           <h2 className="text-3xl font-bold font-headline mb-4">Assessment Required</h2>
-          <p className="text-white/60 mb-8">We haven't analyzed your mental state yet. Take a short survey to get your personalized report.</p>
+          <p className="text-white/60 mb-8">Take a short survey to unlock your personalized Zenova plan.</p>
           <Link href="/survey">
-            <Button size="lg" className="rounded-2xl px-10 h-14 text-lg gap-2 shadow-lg shadow-primary/20 bg-white text-primary hover:bg-white/90">
+            <Button size="lg" className="rounded-2xl px-10 h-14 text-lg gap-2 shadow-lg bg-white text-primary hover:bg-white/90">
               Start Survey
               <ArrowRight className="w-5 h-5" />
             </Button>
@@ -59,10 +60,38 @@ export default function ActivitiesPage() {
   }
 
   const riskStyles = {
-    'Normal': { color: "bg-green-400", label: "Healthy Mindset", text: "text-green-400", border: "border-green-400/30", iconColor: "text-green-400" },
-    'Stress': { color: "bg-yellow-400", label: "Mild Stress", text: "text-yellow-400", border: "border-yellow-400/30", iconColor: "text-yellow-400" },
-    'Depression': { color: "bg-orange-400", label: "Depression Warning", text: "text-orange-400", border: "border-orange-400/30", iconColor: "text-orange-400" },
-    'High Risk': { color: "bg-red-500", label: "High Risk (Critical)", text: "text-red-500", border: "border-red-500/30", iconColor: "text-red-500" }
+    'Normal': { 
+      color: "bg-green-400", 
+      label: "Healthy Mindset", 
+      text: "text-green-400", 
+      border: "border-green-400/30", 
+      respiratory: "Energy Breathing: 4 seconds in, hold for 2, 4 seconds out. Boosts clarity.",
+      gratitude: "Daily Wins: List 3 small tasks you completed today."
+    },
+    'Stress': { 
+      color: "bg-yellow-400", 
+      label: "Mild Stress", 
+      text: "text-yellow-400", 
+      border: "border-yellow-400/30", 
+      respiratory: "Box Breathing: 4 in, 4 hold, 4 out, 4 hold. Resets cortisol levels.",
+      gratitude: "Physical Comforts: Acknowledge 3 things you can see, feel, and hear right now."
+    },
+    'Depression': { 
+      color: "bg-orange-400", 
+      label: "Depression Warning", 
+      text: "text-orange-400", 
+      border: "border-orange-400/30", 
+      respiratory: "Gentle Sighs: Take a deep breath and let out a long, vocalized sigh. Releases tension.",
+      gratitude: "Small Joys: Note one thing that made you smile today, no matter how small."
+    },
+    'High Risk': { 
+      color: "bg-red-500", 
+      label: "High Risk (Critical)", 
+      text: "text-red-500", 
+      border: "border-red-500/30", 
+      respiratory: "5-4-3-2-1 Grounding: Name 5 things you see, 4 you feel, 3 you hear, 2 you smell, 1 you taste.",
+      gratitude: "Safety Network: List 3 people or places where you feel safe and protected."
+    }
   }[result.riskLevel];
 
   const markers = [
@@ -75,22 +104,16 @@ export default function ActivitiesPage() {
   return (
     <div className="max-w-6xl mx-auto py-10 px-6 space-y-12">
       <header className="relative bg-card p-10 rounded-[3rem] shadow-2xl border border-white/10 overflow-hidden text-white">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
-        
         <div className="relative z-10 flex flex-col md:flex-row gap-10 items-center justify-between">
           <div className="flex-1 text-center md:text-left">
             <div className={`inline-flex items-center gap-2 mb-6 px-6 py-2 rounded-full border ${riskStyles.border} bg-white/5`}>
-              <div className={`w-3 h-3 rounded-full ${riskStyles.color} animate-pulse shadow-[0_0_10px_rgba(255,255,255,0.5)]`} />
+              <div className={`w-3 h-3 rounded-full ${riskStyles.color} animate-pulse`} />
               <span className={`text-sm font-black tracking-widest uppercase ${riskStyles.text}`}>{riskStyles.label}</span>
             </div>
             <h1 className="text-4xl md:text-6xl font-black font-headline mb-4 tracking-tighter text-white">Your Mental Well-being Report</h1>
             <p className="text-xl text-white/80 leading-relaxed max-w-2xl font-medium italic">
               "{result.summary}"
             </p>
-            <div className="mt-6 flex items-center gap-3 text-sm font-bold text-accent uppercase tracking-widest">
-              <ShieldCheck className="w-5 h-5" />
-              Verified Analysis
-            </div>
           </div>
           
           <div className="bg-white/5 p-8 rounded-[2.5rem] border border-white/10 backdrop-blur-md min-w-[300px]">
@@ -119,7 +142,7 @@ export default function ActivitiesPage() {
             <CardTitle className="text-2xl font-black font-headline text-white">Respiratory Reset</CardTitle>
           </CardHeader>
           <CardContent className="p-8 pt-4">
-            <p className="text-white/60 mb-6 font-medium">A guided 2-minute respiratory reset to calm your nervous system instantly.</p>
+            <p className="text-white/60 mb-6 font-medium">{riskStyles.respiratory}</p>
             <Button className="w-full h-12 rounded-2xl text-lg font-black bg-white text-primary hover:bg-white/90">Start Exercise</Button>
           </CardContent>
         </Card>
@@ -132,7 +155,7 @@ export default function ActivitiesPage() {
             <CardTitle className="text-2xl font-black font-headline text-white">Gratitude Flow</CardTitle>
           </CardHeader>
           <CardContent className="p-8 pt-4">
-            <p className="text-white/60 mb-6 font-medium">Shift your focus towards positive growth by listing 3 meaningful things today.</p>
+            <p className="text-white/60 mb-6 font-medium">{riskStyles.gratitude}</p>
             <Button className="w-full h-12 rounded-2xl text-lg font-black bg-accent text-white hover:bg-accent/90">Begin Journaling</Button>
           </CardContent>
         </Card>
@@ -146,7 +169,9 @@ export default function ActivitiesPage() {
           </CardHeader>
           <CardContent className="p-8 pt-4">
             <p className="text-white/60 mb-6 font-medium">Immerse yourself in handpicked frequencies designed to lower your cortisol levels.</p>
-            <Button className="w-full h-12 rounded-2xl text-lg font-black bg-blue-400 text-white hover:bg-blue-500">Listen Now</Button>
+            <Link href="/safe-space">
+              <Button className="w-full h-12 rounded-2xl text-lg font-black bg-blue-400 text-white hover:bg-blue-500">Listen Now</Button>
+            </Link>
           </CardContent>
         </Card>
       </section>
@@ -157,16 +182,32 @@ export default function ActivitiesPage() {
             <div className="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
               <AlertTriangle className="w-10 h-10 text-red-500" />
             </div>
-            <CardTitle className="text-4xl font-black font-headline text-red-500 mb-2">Urgent Care Required</CardTitle>
+            <CardTitle className="text-4xl font-black font-headline text-red-500 mb-2">Priority Care Hub</CardTitle>
             <CardDescription className="text-red-400/80 font-bold text-lg italic">
-              "Your safety is our priority. Please reach out to these resources immediately."
+              "You are not alone. Professional help is ready for you right now."
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col md:flex-row gap-6 justify-center pb-8">
-             <Button variant="destructive" size="lg" className="h-16 rounded-[1.5rem] text-xl px-12 font-black shadow-2xl shadow-red-500/20">Call Crisis Helpline (988)</Button>
-             <Link href="/safety" className="block">
-               <Button variant="outline" size="lg" className="w-full h-16 rounded-[1.5rem] text-xl px-12 border-red-500 text-red-500 hover:bg-red-500/10 font-black">Visit Safety Hub</Button>
-             </Link>
+          <CardContent className="space-y-8 pb-8 max-w-2xl mx-auto">
+            <div className="bg-white/5 p-8 rounded-[2rem] border border-red-500/20">
+               <div className="flex items-center gap-4 mb-6">
+                 <div className="p-4 bg-red-500/20 rounded-2xl"><Lock className="w-8 h-8 text-red-500" /></div>
+                 <div>
+                   <h4 className="text-xl font-black">Psychologist Consultant Portal</h4>
+                   <p className="text-sm text-white/50">Emergency login for sexual harassment or high-risk cases.</p>
+                 </div>
+               </div>
+               <Button className="w-full h-16 rounded-2xl bg-red-600 text-white text-xl font-black hover:bg-red-700 shadow-xl shadow-red-600/20 flex gap-3">
+                 <Stethoscope className="w-6 h-6" />
+                 Enter Consultant Emergency Login
+               </Button>
+            </div>
+            
+             <div className="flex flex-col md:flex-row gap-4 justify-center">
+               <Button variant="outline" size="lg" className="h-16 rounded-2xl border-red-500 text-red-500 font-black px-10">Call Crisis 988</Button>
+               <Link href="/safety" className="flex-1">
+                 <Button variant="destructive" size="lg" className="w-full h-16 rounded-2xl font-black text-xl">Visit Safety Center</Button>
+               </Link>
+             </div>
           </CardContent>
         </Card>
       )}
