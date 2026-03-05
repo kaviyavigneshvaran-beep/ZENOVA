@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -71,8 +70,8 @@ const ENVIRONMENTS = [
     name: "Water Flow", 
     icon: Droplets, 
     color: "from-cyan-900 to-blue-900", 
-    image: "https://picsum.photos/seed/river-zen/1920/1080",
-    sound: "https://actions.google.com/sounds/v1/water/river_flowing.ogg",
+    image: "https://picsum.photos/seed/waterflow-zen/1920/1080",
+    sound: "https://image2url.com/r2/default/audio/1772736419502-0c75fba1-e115-42f4-8e58-6af52c42899c.mp3",
     quote: "Let your thoughts flow like the river, moving but never staying."
   },
   { 
