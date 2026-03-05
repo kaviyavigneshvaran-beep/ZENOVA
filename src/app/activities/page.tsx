@@ -10,13 +10,13 @@ import {
   Heart, 
   Music,
   AlertTriangle,
-  Download,
   ArrowRight,
   BrainCircuit,
   ShieldCheck,
   Users,
   MoonStar,
-  Activity
+  Activity,
+  Sparkles
 } from "lucide-react";
 import Link from "next/link";
 import { AiMentalStateAssessmentOutput } from "@/ai/flows/ai-mental-state-assessment-flow";
@@ -52,10 +52,10 @@ export default function ActivitiesPage() {
   }
 
   const riskStyles = {
-    'Normal': { color: "bg-green-400", label: "Normal (Healthy)", text: "text-green-400", border: "border-green-400/30" },
-    'Stress': { color: "bg-yellow-400", label: "Mild Stress", text: "text-yellow-400", border: "border-yellow-400/30" },
-    'Depression': { color: "bg-orange-400", label: "Depression Warning", text: "text-orange-400", border: "border-orange-400/30" },
-    'High Risk': { color: "bg-red-500", label: "High Risk (Critical)", text: "text-red-500", border: "border-red-500/30" }
+    'Normal': { color: "bg-green-400", label: "Healthy Mindset", text: "text-green-400", border: "border-green-400/30", iconColor: "text-green-400" },
+    'Stress': { color: "bg-yellow-400", label: "Mild Stress", text: "text-yellow-400", border: "border-yellow-400/30", iconColor: "text-yellow-400" },
+    'Depression': { color: "bg-orange-400", label: "Depression Warning", text: "text-orange-400", border: "border-orange-400/30", iconColor: "text-orange-400" },
+    'High Risk': { color: "bg-red-500", label: "High Risk (Critical)", text: "text-red-500", border: "border-red-500/30", iconColor: "text-red-500" }
   }[result.riskLevel];
 
   const markers = [
@@ -76,7 +76,7 @@ export default function ActivitiesPage() {
               <div className={`w-3 h-3 rounded-full ${riskStyles.color} animate-pulse shadow-[0_0_10px_rgba(255,255,255,0.5)]`} />
               <span className={`text-sm font-black tracking-widest uppercase ${riskStyles.text}`}>{riskStyles.label}</span>
             </div>
-            <h1 className="text-4xl md:text-6xl font-black font-headline mb-4 tracking-tighter">Diagnostic Report</h1>
+            <h1 className="text-4xl md:text-6xl font-black font-headline mb-4 tracking-tighter">Your Mental Well-being Report</h1>
             <p className="text-xl text-white/80 leading-relaxed max-w-2xl font-medium italic">
               "{result.summary}"
             </p>
@@ -87,7 +87,7 @@ export default function ActivitiesPage() {
           </div>
           
           <div className="bg-white/5 p-8 rounded-[2.5rem] border border-white/10 backdrop-blur-md min-w-[300px]">
-            <h4 className="text-xs font-black uppercase tracking-[0.3em] text-white/40 mb-6">Psychological Markers</h4>
+            <h4 className="text-xs font-black uppercase tracking-[0.3em] text-white/40 mb-6">Analytical Markers</h4>
             <div className="space-y-6">
               {markers.map((m) => (
                 <div key={m.name} className="space-y-2">

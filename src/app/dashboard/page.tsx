@@ -45,7 +45,6 @@ const HumanlyAvatar = ({ mood }: { mood: string }) => {
   return (
     <div className="relative inline-block animate-float">
       <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center border-2 border-white/20 shadow-2xl overflow-hidden">
-        {/* Animated Face */}
         <svg viewBox="0 0 100 100" className={`w-full h-full p-4 ${moodColors} fill-current`}>
           <circle cx="50" cy="50" r="40" fill="currentColor" opacity="0.1" />
           <circle cx="35" cy="45" r="5" className="animate-blink" transform-origin="35 45" />
@@ -111,10 +110,10 @@ export default function DashboardPage() {
     { name: "Social", value: result.analysis.socialConnectivity },
     { name: "Sleep", value: result.analysis.sleepHygiene },
   ] : [
-    { name: "Stress", value: 45 },
-    { name: "Fatigue", value: 30 },
+    { name: "Cognitive", value: 45 },
+    { name: "Resilience", value: 60 },
     { name: "Social", value: 55 },
-    { name: "Future", value: 40 },
+    { name: "Sleep", value: 40 },
   ];
 
   return (
