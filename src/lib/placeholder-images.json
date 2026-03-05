@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-illustration",
+      "description": "Zen calming illustration",
+      "imageUrl": "https://picsum.photos/seed/zenova1/1200/800",
+      "imageHint": "zen garden"
+    },
+    {
+      "id": "meditation-bg",
+      "description": "Soft nature background for meditation",
+      "imageUrl": "https://picsum.photos/seed/meditation/1920/1080",
+      "imageHint": "peaceful nature"
+    }
+  ]
 }
