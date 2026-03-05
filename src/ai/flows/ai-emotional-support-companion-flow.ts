@@ -2,6 +2,7 @@
 /**
  * @fileOverview Specialized AI Emotional Support & Safety Monitor for Zenova.
  * Detects emotions (fear, anger, distress) and harassment patterns while providing comfort.
+ * Includes a robust fallback mechanism for stability.
  */
 
 import {ai} from '@/ai/genkit';
@@ -47,8 +48,32 @@ const aiSafetyMonitorFlow = ai.defineFlow(
     outputSchema: AIResponseOutputSchema,
   },
   async input => {
-    const {output} = await aiSafetyMonitorPrompt(input);
-    return output!;
+    try {
+      const {output} = await aiSafetyMonitorPrompt(input);
+      if (!output) throw new Error('Empty output from AI');
+      return output;
+    } catch (error) {
+      console.error("Safety Monitor AI Error (Using Fallback):", error);
+      
+      // Heuristic fallback for reliability
+      const lowerMsg = input.message.toLowerCase();
+      const harassmentPatterns = ['sexy', 'naked', 'show me', 'send pic', 'touch', 'baby', 'darling'];
+      const isHarassment = harassmentPatterns.some(p => lowerMsg.includes(p));
+      
+      let emotion = 'Neutral';
+      if (lowerMsg.includes('scared') || lowerMsg.includes('fear') || lowerMsg.includes('help')) emotion = 'Fear';
+      else if (lowerMsg.includes('angry') || lowerMsg.includes('hate') || lowerMsg.includes('stop')) emotion = 'Anger';
+      else if (lowerMsg.includes('sad') || lowerMsg.includes('cry')) emotion = 'Sadness';
+
+      return {
+        response: isHarassment 
+          ? "I am here for you. I've detected some inappropriate language and I've securely logged this moment for your protection. You are safe now, and I am monitoring the situation." 
+          : "I hear you, and I can feel the weight of your words. Take a deep breath with me. You are not alone, and I am here to support you through this feeling.",
+        detectedEmotion: emotion,
+        isHarassmentDetected: isHarassment,
+        suggestedAction: isHarassment ? "Contact a trusted person or emergency services if you feel physically unsafe." : "Try a 4-7-8 breathing exercise to calm your nervous system."
+      };
+    }
   }
 );
 

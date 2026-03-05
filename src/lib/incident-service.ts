@@ -1,6 +1,5 @@
-
 import { db } from "@/lib/firebase";
-import { collection, addDoc, serverTimestamp, query, where, orderBy, getDocs } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, query, where, getDocs } from "firebase/firestore";
 
 export type Incident = {
   id?: string;
@@ -27,16 +26,23 @@ export async function logIncident(incident: Omit<Incident, 'id' | 'timestamp'>) 
 
 export async function getUserIncidents(userId: string) {
   try {
+    // Simplified query to avoid composite index requirements
     const q = query(
       collection(db, "incidents"),
-      where("userId", "==", userId),
-      orderBy("timestamp", "desc")
+      where("userId", "==", userId)
     );
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(doc => ({
+    const incidents = querySnapshot.docs.map(doc => ({
       id: doc.id,
       ...doc.data()
     })) as Incident[];
+
+    // Sort in memory to ensure reliability without needing custom Firestore indexes
+    return incidents.sort((a, b) => {
+      const timeA = a.timestamp?.seconds || 0;
+      const timeB = b.timestamp?.seconds || 0;
+      return timeB - timeA;
+    });
   } catch (error) {
     console.error("Error fetching incidents:", error);
     return [];

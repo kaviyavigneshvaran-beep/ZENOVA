@@ -7,10 +7,6 @@ import { Input } from "@/components/ui/input";
 import { 
   ShieldAlert, 
   ShieldCheck, 
-  HeartPulse, 
-  UserPlus, 
-  PhoneCall, 
-  FileWarning, 
   Sparkles, 
   Volume2,
   Send,
@@ -19,7 +15,8 @@ import {
   MicOff,
   History,
   Stethoscope,
-  MapPin
+  MapPin,
+  Loader2
 } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -60,25 +57,39 @@ export default function SafetyHub() {
   const startListening = () => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      toast({ title: "Unsupported Browser", description: "Voice recognition is not supported in your browser.", variant: "destructive" });
+      toast({ 
+        title: "Unsupported Browser", 
+        description: "Voice recognition is not supported in your browser. Please try Chrome.", 
+        variant: "destructive" 
+      });
       return;
     }
 
-    recognitionRef.current = new SpeechRecognition();
-    recognitionRef.current.continuous = false;
-    recognitionRef.current.interimResults = false;
-    recognitionRef.current.lang = 'en-US';
+    try {
+      recognitionRef.current = new SpeechRecognition();
+      recognitionRef.current.continuous = false;
+      recognitionRef.current.interimResults = false;
+      recognitionRef.current.lang = 'en-US';
 
-    recognitionRef.current.onstart = () => setIsListening(true);
-    recognitionRef.current.onend = () => setIsListening(false);
-    
-    recognitionRef.current.onresult = (event: any) => {
-      const transcript = event.results[0][0].transcript;
-      setChatInput(transcript);
-      handleSafetyChat(transcript);
-    };
+      recognitionRef.current.onstart = () => setIsListening(true);
+      recognitionRef.current.onend = () => setIsListening(false);
+      recognitionRef.current.onerror = (event: any) => {
+        console.error("Speech recognition error:", event.error);
+        setIsListening(false);
+        toast({ title: "Voice Error", description: "Could not access microphone.", variant: "destructive" });
+      };
+      
+      recognitionRef.current.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        setChatInput(transcript);
+        handleSafetyChat(transcript);
+      };
 
-    recognitionRef.current.start();
+      recognitionRef.current.start();
+    } catch (e) {
+      console.error(e);
+      setIsListening(false);
+    }
   };
 
   const stopListening = () => {
@@ -87,8 +98,11 @@ export default function SafetyHub() {
 
   const handleSafetyChat = async (inputOverride?: string) => {
     const message = inputOverride || chatInput;
-    if (!message.trim()) return;
+    if (!message.trim() || isLoading) return;
+    
     setIsLoading(true);
+    setAiResponse(null); // Clear previous response
+    
     try {
       const analysis = await getEmotionalSupportResponse({
         message: message,
@@ -108,15 +122,21 @@ export default function SafetyHub() {
           message: message,
           aiResponse: analysis.response,
         });
-        loadIncidents();
+        await loadIncidents();
         
         if (analysis.isHarassmentDetected) {
           handleSendAlert("Harassment Alert: A safety incident was detected during active monitoring.");
         }
       }
 
-      const { media } = await textToSpeech(analysis.response);
-      setAudioUrl(media);
+      // Try TTS but don't block UI if it fails
+      try {
+        const { media } = await textToSpeech(analysis.response);
+        setAudioUrl(media);
+      } catch (ttsErr) {
+        console.error("TTS failed", ttsErr);
+      }
+
     } catch (error) {
       console.error(error);
       toast({ title: "Analysis Error", description: "Failed to connect to safety engine.", variant: "destructive" });
@@ -158,7 +178,7 @@ export default function SafetyHub() {
         <div>
           <AlertTitle className="text-2xl font-black uppercase mb-1">Immediate Danger?</AlertTitle>
           <AlertDescription className="text-white/80 font-bold text-lg">
-            If you are in immediate physical danger, call emergency services (911) immediately. Your location data is encrypted but accessible to authorities if shared.
+            If you are in immediate physical danger, call emergency services (911) immediately. Your session is encrypted but monitored for your safety.
           </AlertDescription>
         </div>
       </Alert>
@@ -168,23 +188,29 @@ export default function SafetyHub() {
           <CardHeader className="bg-primary/20 p-8 border-b border-white/10">
             <div className="flex items-center justify-between">
               <CardTitle className="font-black font-headline text-white flex items-center gap-3 text-2xl">
-                <Sparkles className="w-6 h-6" />
+                <ShieldCheck className="w-6 h-6" />
                 Safety Guardian
               </CardTitle>
               {detectedEmotion && (
                 <Badge className="bg-white/10 text-white border-white/20 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">
-                  Emotion: {detectedEmotion}
+                  {detectedEmotion}
                 </Badge>
               )}
             </div>
-            <CardDescription className="text-white/40 font-bold uppercase tracking-[0.2em] text-[10px] mt-2">End-to-End Encrypted Monitoring</CardDescription>
           </CardHeader>
           <CardContent className="p-8 flex-1 flex flex-col justify-between space-y-6">
-            <div className="bg-white/5 rounded-[2.5rem] p-8 italic text-white/90 border border-white/10 min-h-[250px] flex items-center justify-center text-center text-xl font-medium leading-relaxed">
-              {aiResponse || "I am Zenova Guardian. I am actively analyzing patterns for your protection. Speak or type if you feel unsafe."}
+            <div className="bg-white/5 rounded-[2.5rem] p-8 italic text-white/90 border border-white/10 min-h-[250px] flex items-center justify-center text-center text-xl font-medium leading-relaxed relative">
+              {isLoading ? (
+                <div className="flex flex-col items-center gap-4">
+                  <Loader2 className="w-10 h-10 animate-spin text-primary" />
+                  <span className="text-sm font-black uppercase tracking-widest opacity-50">Analyzing Situation...</span>
+                </div>
+              ) : (
+                aiResponse || "I am Zenova Guardian. I am actively analyzing patterns for your protection. Speak or type if you feel unsafe."
+              )}
             </div>
             
-            {audioUrl && (
+            {audioUrl && !isLoading && (
               <div className="bg-white/10 rounded-2xl p-4 border border-white/10 flex items-center gap-4">
                 <Volume2 className="w-5 h-5 text-white animate-pulse" />
                 <audio autoPlay src={audioUrl} className="flex-1 h-8 opacity-60" controls />
@@ -197,6 +223,7 @@ export default function SafetyHub() {
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
                   placeholder="Describe your situation..."
+                  disabled={isLoading}
                   className="bg-white/5 border-white/10 text-white rounded-2xl h-16 px-6 focus:ring-primary text-lg"
                   onKeyDown={(e) => e.key === 'Enter' && handleSafetyChat()}
                 />
@@ -220,7 +247,6 @@ export default function SafetyHub() {
                   <Stethoscope className="w-6 h-6 text-accent" />
                   Nearby Counselors
                 </CardTitle>
-                <CardDescription className="text-white/40 font-bold uppercase tracking-widest text-[10px]">AI Suggested Professional Care</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="p-4 bg-white/5 rounded-2xl border border-white/10 flex items-center gap-4">
@@ -236,11 +262,10 @@ export default function SafetyHub() {
 
             <Card className="border-none shadow-xl bg-card rounded-[2.5rem] text-white group hover:-translate-y-1 transition-all">
               <CardHeader>
-                <CardTitle className="font-headline text-white flex items-center gap-3 text-xl">
-                  <FileWarning className="w-6 h-6 text-orange-400" />
-                  Confidential Reporting
+                <CardTitle className="font-headline text-white flex items-center gap-3 text-xl text-orange-400">
+                  <ShieldAlert className="w-6 h-6" />
+                  Secure Reporting
                 </CardTitle>
-                <CardDescription className="text-white/40 font-bold uppercase tracking-widest text-[10px]">Secure Evidence Documentation</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-white/60 leading-relaxed font-medium">
@@ -282,7 +307,9 @@ export default function SafetyHub() {
                          <Badge className={`${inc.type === 'harassment' ? 'bg-red-500' : 'bg-orange-500'} text-white font-black uppercase text-[10px] tracking-widest`}>
                            {inc.type} DETECTED
                          </Badge>
-                         <span className="text-[10px] text-white/30 font-black">{inc.timestamp?.toDate().toLocaleString() || 'Just now'}</span>
+                         <span className="text-[10px] text-white/30 font-black">
+                           {inc.timestamp?.toDate ? inc.timestamp.toDate().toLocaleString() : 'Just now'}
+                         </span>
                        </div>
                        <p className="text-sm text-white/90 font-medium mb-2">"{inc.message}"</p>
                        <div className="flex items-center gap-2 mt-4 text-[10px] font-black uppercase text-accent tracking-[0.2em]">
