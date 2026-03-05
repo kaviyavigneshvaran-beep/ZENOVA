@@ -18,7 +18,6 @@ import {
   Smartphone, 
   Moon, 
   Sparkles, 
-  MessageCircle,
   Stethoscope,
   Volume2,
   Heart
@@ -75,6 +74,10 @@ export default function DashboardPage() {
     if (savedResult) {
       try {
         const parsed = JSON.parse(savedResult);
+        // Ensure analysis structure exists to prevent TypeErrors
+        if (parsed && !parsed.analysis) {
+          parsed.analysis = { cognitiveLoad: 0, emotionalResilience: 0, socialConnectivity: 0, sleepHygiene: 0 };
+        }
         setResult(parsed);
       } catch (e) {
         console.error("Failed to parse local mental health results", e);
@@ -102,35 +105,33 @@ export default function DashboardPage() {
     }
   };
 
+  const currentRisk = result?.riskLevel || 'Normal';
   const avatarStyles = {
     'Normal': { label: "Happy", color: "text-green-400", bg: "bg-green-500/20", badge: "bg-green-500", chart: "#4ade80" },
     'Stress': { label: "Concerned", color: "text-yellow-400", bg: "bg-yellow-500/20", badge: "bg-yellow-500", chart: "#facc15" },
     'Depression': { label: "Motivational", color: "text-orange-400", bg: "bg-orange-500/20", badge: "bg-orange-500", chart: "#fb923c" },
     'High Risk': { label: "Supportive", color: "text-red-400", bg: "bg-red-500/20", badge: "bg-red-500", chart: "#f87171" }
-  }[result?.riskLevel || 'Normal'];
+  }[currentRisk];
 
-  const pressureData = (result && result.analysis) ? [
-    { name: "Cognitive", value: result.analysis.cognitiveLoad || 0 },
-    { name: "Resilience", value: result.analysis.emotionalResilience || 0 },
-    { name: "Social", value: result.analysis.socialConnectivity || 0 },
-    { name: "Sleep", value: result.analysis.sleepHygiene || 0 },
-  ] : [
-    { name: "Cognitive", value: 45 },
-    { name: "Resilience", value: 60 },
-    { name: "Social", value: 55 },
-    { name: "Sleep", value: 40 },
+  const analysis = result?.analysis || { cognitiveLoad: 45, emotionalResilience: 60, socialConnectivity: 55, sleepHygiene: 40 };
+
+  const pressureData = [
+    { name: "Cognitive", value: analysis.cognitiveLoad || 0 },
+    { name: "Resilience", value: analysis.emotionalResilience || 0 },
+    { name: "Social", value: analysis.socialConnectivity || 0 },
+    { name: "Sleep", value: analysis.sleepHygiene || 0 },
   ];
 
   return (
     <div className="space-y-8 pb-12">
-      <header className="flex flex-col md:flex-row md:items-start justify-between gap-6 bg-white/60 p-8 rounded-[3rem] backdrop-blur-md border border-white/40 shadow-sm">
+      <header className="flex flex-col md:flex-row md:items-start justify-between gap-6 bg-white/80 p-8 rounded-[3rem] backdrop-blur-md border border-blue-100 shadow-sm">
         <div className="flex items-start gap-4">
           <div className="bg-primary/10 p-3 rounded-2xl">
             <ZenovaLogoSmall />
           </div>
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <h1 className="text-4xl font-black font-headline text-primary">Zenova</h1>
+              <h1 className="text-4xl font-black font-headline text-blue-900">Zenova</h1>
               <Badge variant="outline" className="border-primary/20 text-primary bg-primary/5 rounded-full px-4 py-1">v1.2.0</Badge>
             </div>
             <p className="text-primary font-bold italic text-lg uppercase tracking-tight">"TAKE A DEEP BREATH, YOU ARE SAFE HERE"</p>
@@ -138,9 +139,9 @@ export default function DashboardPage() {
         </div>
         <div className="flex gap-3">
           <Badge className={`${avatarStyles.badge} py-2.5 px-6 rounded-2xl flex gap-2 text-sm border-none shadow-lg text-white font-bold`}>
-            Status: {result?.riskLevel || 'Normal'}
+            Status: {currentRisk}
           </Badge>
-          {result?.riskLevel === 'High Risk' && (
+          {currentRisk === 'High Risk' && (
             <Badge variant="destructive" className="py-2.5 px-6 rounded-2xl flex gap-2 text-sm animate-pulse border-none shadow-lg shadow-destructive/20 font-bold text-white">
               <Stethoscope className="w-4 h-4" />
               Priority Care

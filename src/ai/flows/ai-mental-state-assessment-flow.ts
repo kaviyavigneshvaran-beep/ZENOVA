@@ -19,7 +19,7 @@ const AiMentalStateAssessmentOutputSchema = z.object({
     emotionalResilience: z.number().min(0).max(100).describe('Ability to bounce back from stress.'),
     socialConnectivity: z.number().min(0).max(100).describe('Sense of belonging and support.'),
     sleepHygiene: z.number().min(0).max(100).describe('Rest quality and restorative habits.'),
-  }),
+  }).describe('The detailed analysis results.'),
   summary: z.string().describe('Empathetic and analytical summary of the user state.'),
   recommendation: z.string().describe('Specific next step for the user.'),
 });
@@ -71,7 +71,7 @@ export async function aiMentalStateAssessment(input: AiMentalStateAssessmentInpu
   
   try {
     const { output } = await mentalStateAssessmentPrompt({ answersWithQuestions });
-    if (!output) throw new Error('No output from AI');
+    if (!output || !output.analysis) throw new Error('Incomplete output from AI');
     return output;
   } catch (error) {
     console.error("AI Assessment Error (Using Fallback Engine):", error);

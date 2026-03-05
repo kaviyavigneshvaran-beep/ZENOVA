@@ -18,7 +18,7 @@ export default function ProfilePage() {
   return (
     <div className="max-w-4xl mx-auto space-y-8 pb-12">
       <header>
-        <h1 className="text-4xl font-black font-headline mb-2 text-primary">Your Zenova Profile</h1>
+        <h1 className="text-4xl font-black font-headline mb-2 text-blue-900">Your Zenova Profile</h1>
         <p className="text-muted-foreground font-medium italic">Manage your identity and mental health records.</p>
       </header>
 

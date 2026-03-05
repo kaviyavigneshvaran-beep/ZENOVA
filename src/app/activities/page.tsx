@@ -83,7 +83,7 @@ export default function ActivitiesPage() {
               <div className={`w-3 h-3 rounded-full ${riskStyles.color} animate-pulse shadow-[0_0_10px_rgba(255,255,255,0.5)]`} />
               <span className={`text-sm font-black tracking-widest uppercase ${riskStyles.text}`}>{riskStyles.label}</span>
             </div>
-            <h1 className="text-4xl md:text-6xl font-black font-headline mb-4 tracking-tighter">Your Mental Well-being Report</h1>
+            <h1 className="text-4xl md:text-6xl font-black font-headline mb-4 tracking-tighter text-white">Your Mental Well-being Report</h1>
             <p className="text-xl text-white/80 leading-relaxed max-w-2xl font-medium italic">
               "{result.summary}"
             </p>
@@ -116,7 +116,7 @@ export default function ActivitiesPage() {
             <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
               <Wind className="w-8 h-8 text-primary" />
             </div>
-            <CardTitle className="text-2xl font-black font-headline">Respiratory Reset</CardTitle>
+            <CardTitle className="text-2xl font-black font-headline text-white">Respiratory Reset</CardTitle>
           </CardHeader>
           <CardContent className="p-8 pt-4">
             <p className="text-white/60 mb-6 font-medium">A guided 2-minute respiratory reset to calm your nervous system instantly.</p>
@@ -129,7 +129,7 @@ export default function ActivitiesPage() {
             <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
               <Heart className="w-8 h-8 text-accent" />
             </div>
-            <CardTitle className="text-2xl font-black font-headline">Gratitude Flow</CardTitle>
+            <CardTitle className="text-2xl font-black font-headline text-white">Gratitude Flow</CardTitle>
           </CardHeader>
           <CardContent className="p-8 pt-4">
             <p className="text-white/60 mb-6 font-medium">Shift your focus towards positive growth by listing 3 meaningful things today.</p>
@@ -142,7 +142,7 @@ export default function ActivitiesPage() {
             <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center mb-4 shadow-sm group-hover:scale-110 transition-transform">
               <Music className="w-8 h-8 text-blue-400" />
             </div>
-            <CardTitle className="text-2xl font-black font-headline">Soundscapes</CardTitle>
+            <CardTitle className="text-2xl font-black font-headline text-white">Soundscapes</CardTitle>
           </CardHeader>
           <CardContent className="p-8 pt-4">
             <p className="text-white/60 mb-6 font-medium">Immerse yourself in handpicked frequencies designed to lower your cortisol levels.</p>
@@ -171,13 +171,13 @@ export default function ActivitiesPage() {
         </Card>
       )}
 
-      <div className="bg-white/5 p-10 rounded-[3rem] border border-white/10 text-center text-white">
-        <h3 className="text-2xl font-black font-headline mb-4">Recommended Protocol</h3>
-        <p className="text-white/70 max-w-2xl mx-auto italic font-medium text-lg leading-relaxed mb-8">
+      <div className="bg-blue-900/10 p-10 rounded-[3rem] border border-blue-200/50 text-center">
+        <h3 className="text-2xl font-black font-headline mb-4 text-blue-900">Recommended Protocol</h3>
+        <p className="text-blue-900/70 max-w-2xl mx-auto italic font-medium text-lg leading-relaxed mb-8">
           {result.recommendation}
         </p>
         <Link href="/dashboard">
-          <Button variant="link" className="text-accent text-lg font-black uppercase tracking-[0.2em] hover:text-white">Back to Dashboard <ArrowRight className="ml-2 w-5 h-5" /></Button>
+          <Button variant="link" className="text-accent text-lg font-black uppercase tracking-[0.2em] hover:text-blue-900">Back to Dashboard <ArrowRight className="ml-2 w-5 h-5" /></Button>
         </Link>
       </div>
     </div>

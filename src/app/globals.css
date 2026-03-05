@@ -4,31 +4,26 @@
 
 @layer base {
   :root {
-    --background: 198 100% 95%; /* Light Blue Background */
-    --foreground: 217 91% 10%; 
-    --card: 217 91% 25%; /* Deep Blue cards */
+    --background: 210 100% 98%; /* Very Light Blue Background */
+    --foreground: 222 47% 11%;
+    --card: 217 91% 20%; /* Deep Blue cards */
     --card-foreground: 0 0% 100%; /* Pure White Font #FFFFFF */
-    --popover: 217 91% 20%;
+    --popover: 217 91% 15%;
     --popover-foreground: 0 0% 100%;
-    --primary: 217 91% 55%; /* Vibrant Blue */
+    --primary: 217 91% 60%; /* Vibrant Blue */
     --primary-foreground: 0 0% 100%;
-    --secondary: 217 91% 35%;
+    --secondary: 217 91% 30%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 217 91% 90%;
-    --muted-foreground: 217 91% 40%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
     --accent: 199 89% 48%; /* Brighter Blue Accent */
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217 91% 85%;
-    --input: 217 91% 85%;
-    --ring: 217 91% 55%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 217 91% 60%;
     --radius: 2rem;
-    --chart-1: 217 91% 55%;
-    --chart-2: 199 89% 48%;
-    --chart-3: 210 40% 90%;
-    --chart-4: 221 83% 53%;
-    --chart-5: 224 76% 48%;
   }
 }
 
@@ -40,7 +35,7 @@
     @apply bg-background text-foreground font-body;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-headline text-primary font-bold;
+    @apply font-headline text-blue-900 font-bold;
   }
 }
 
