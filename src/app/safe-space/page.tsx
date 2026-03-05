@@ -26,7 +26,7 @@ const ENVIRONMENTS = [
     icon: Waves, 
     color: "from-blue-600 to-cyan-800", 
     image: "https://picsum.photos/seed/beach-zen/1920/1080",
-    sound: "https://image2url.com/r2/default/audio/1772728861468-216a3d2f-b259-4890-9963-c56a422c8097.mp3",
+    sound: "https://image2url.com/r2/default/audio/1772731068826-252e5f85-27d9-44ff-b925-8b7a04930f82.mp3",
     quote: "The waves are whispering peace to your soul."
   },
   { 
@@ -92,10 +92,11 @@ export default function SafeSpacePage() {
 
   useEffect(() => {
     if (audioRef.current) {
+      const wasPlaying = isPlaying;
       audioRef.current.pause();
       audioRef.current.src = activeEnv.sound;
       audioRef.current.load();
-      if (isPlaying) {
+      if (wasPlaying) {
         audioRef.current.play().catch(() => setIsPlaying(false));
       }
     }
