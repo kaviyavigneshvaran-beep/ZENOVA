@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    --background: 217 91% 12%; /* Vibrant Dark Blue background */
-    --foreground: 0 0% 100%; /* Pure White Font #FFFFFF */
-    --card: 217 91% 15%;
-    --card-foreground: 0 0% 100%;
-    --popover: 217 91% 15%;
+    --background: 210 100% 96%; /* Light Blue Background */
+    --foreground: 217 91% 15%; /* Dark Blue text for accessibility on light background */
+    --card: 217 91% 18%; /* Darker blue cards to support white text */
+    --card-foreground: 0 0% 100%; /* White Font #FFFFFF */
+    --popover: 217 91% 18%;
     --popover-foreground: 0 0% 100%;
     --primary: 217 91% 60%; /* Vibrant Blue */
     --primary-foreground: 0 0% 100%;
     --secondary: 217 91% 25%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217 91% 20%;
-    --muted-foreground: 215 20% 75%;
+    --muted: 217 91% 90%;
+    --muted-foreground: 217 91% 40%;
     --accent: 217 91% 60%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217 91% 30%;
-    --input: 217 91% 30%;
+    --border: 217 91% 85%;
+    --input: 217 91% 85%;
     --ring: 217 91% 60%;
-    --radius: 1rem;
+    --radius: 1.5rem;
     --chart-1: 217 91% 60%;
     --chart-2: 210 40% 96%;
     --chart-3: 199 89% 48%;
@@ -40,7 +40,7 @@
     @apply bg-background text-foreground font-body;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-headline text-white;
+    @apply font-headline text-primary;
   }
 }
 
@@ -64,7 +64,7 @@
   animation: float 3s ease-in-out infinite;
 }
 
-/* Custom Scrollbar for Blue Theme */
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -72,7 +72,7 @@
   background: hsl(var(--background));
 }
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--secondary));
+  background: hsl(var(--primary) / 0.3);
   border-radius: 10px;
 }
 ::-webkit-scrollbar-thumb:hover {

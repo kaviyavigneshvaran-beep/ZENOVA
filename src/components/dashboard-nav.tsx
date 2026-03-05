@@ -44,7 +44,7 @@ export function DashboardNav() {
   }[risk || 'Normal'] || { color: "bg-gray-500", label: "Status Pending" };
 
   return (
-    <div className="w-64 bg-card border-r border-border h-screen sticky top-0 flex flex-col p-6 shadow-xl z-20">
+    <div className="w-64 bg-card border-r border-primary/10 h-screen sticky top-0 flex flex-col p-6 shadow-2xl z-20">
       <div className="flex items-center gap-3 mb-10 text-primary">
         <Leaf className="w-8 h-8 fill-primary/20" />
         <span className="text-2xl font-bold font-headline tracking-tight text-white">Zenova</span>
@@ -59,7 +59,7 @@ export function DashboardNav() {
               "flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium",
               pathname === item.href 
                 ? "bg-primary text-white shadow-lg shadow-primary/30" 
-                : "text-muted-foreground hover:text-white hover:bg-white/5"
+                : "text-white/60 hover:text-white hover:bg-white/5"
             )}
           >
             <item.icon className="w-5 h-5" />
@@ -68,8 +68,8 @@ export function DashboardNav() {
         ))}
       </nav>
 
-      <div className="mt-auto p-4 bg-secondary/40 rounded-2xl border border-border/50 backdrop-blur-sm">
-        <p className="text-[10px] text-muted-foreground font-bold mb-2 uppercase tracking-widest">Your Status</p>
+      <div className="mt-auto p-4 bg-primary/10 rounded-2xl border border-white/5 backdrop-blur-sm">
+        <p className="text-[10px] text-white/40 font-bold mb-2 uppercase tracking-widest">Your Status</p>
         <div className="flex items-center gap-2">
           <div className={`w-3 h-3 rounded-full ${riskInfo.color} shadow-[0_0_8px_rgba(255,255,255,0.2)] animate-pulse`}></div>
           <span className="text-xs font-bold text-white">{riskInfo.label}</span>
