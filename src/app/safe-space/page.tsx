@@ -35,7 +35,7 @@ const ENVIRONMENTS = [
     icon: Trees, 
     color: "from-blue-900 to-emerald-900", 
     image: "https://picsum.photos/seed/forest-zen/1920/1080",
-    sound: "https://actions.google.com/sounds/v1/animals/bird_whistle.ogg",
+    sound: "https://image2url.com/r2/default/audio/1772735031693-52f0d139-0b64-46cf-aff8-8eed3219c110.mp3",
     quote: "Breathe in the ancient silence of the woods."
   },
   { 
