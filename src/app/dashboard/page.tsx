@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -21,7 +20,8 @@ import {
   Sparkles, 
   Stethoscope,
   Volume2,
-  Heart
+  Heart,
+  Send
 } from "lucide-react";
 import { AiMentalStateAssessmentOutput } from "@/ai/flows/ai-mental-state-assessment-flow";
 import { getEmotionalSupportResponse } from "@/ai/flows/ai-emotional-support-companion-flow";
@@ -75,7 +75,6 @@ export default function DashboardPage() {
     if (savedResult) {
       try {
         const parsed = JSON.parse(savedResult);
-        // Ensure analysis structure exists to prevent TypeErrors
         if (parsed && !parsed.analysis) {
           parsed.analysis = { cognitiveLoad: 45, emotionalResilience: 60, socialConnectivity: 55, sleepHygiene: 40 };
         }
@@ -124,7 +123,7 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-8 pb-12 bg-background min-h-screen">
       <header className="flex flex-col md:flex-row md:items-start justify-between gap-6 bg-white/80 p-8 rounded-[3rem] backdrop-blur-md border border-blue-100 shadow-sm">
         <div className="flex items-start gap-4">
           <div className="bg-primary/10 p-3 rounded-2xl">
@@ -152,7 +151,7 @@ export default function DashboardPage() {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-1 border-none shadow-2xl bg-card rounded-[3rem] overflow-hidden flex flex-col group transition-all duration-500">
+        <Card className="lg:col-span-1 border-none shadow-2xl bg-card rounded-[3rem] overflow-hidden flex flex-col group transition-all duration-500 text-white">
           <CardHeader className={`${avatarStyles.bg} p-10 text-center border-b border-white/5`}>
             <div className="flex justify-center mb-6">
               <HumanlyAvatar mood={avatarStyles.label} />
@@ -160,9 +159,9 @@ export default function DashboardPage() {
             <CardTitle className="text-3xl font-black font-headline text-white">Zenova Companion</CardTitle>
             <CardDescription className="font-bold mt-2 text-white/50 uppercase tracking-[0.2em] text-[10px]">Active Pulse: Connected</CardDescription>
           </CardHeader>
-          <CardContent className="p-10 flex-1 flex flex-col justify-between text-white">
+          <CardContent className="p-10 flex-1 flex flex-col justify-between">
             <div className="space-y-6">
-              <div className="p-6 bg-white/5 rounded-3xl italic text-lg text-white/90 border border-white/10 backdrop-blur-xl shadow-inner min-h-[100px] flex items-center justify-center">
+              <div className="p-6 bg-white/5 rounded-3xl italic text-lg text-white/90 border border-white/10 backdrop-blur-xl shadow-inner min-h-[150px] flex items-center justify-center text-center">
                 {aiResponse || "Hi! I'm your digital companion. How is your heart feeling today?"}
               </div>
               {audioUrl && (
@@ -189,7 +188,7 @@ export default function DashboardPage() {
                   disabled={isLoading}
                   className="rounded-2xl h-14 w-14 shrink-0 bg-primary hover:scale-105 transition-transform shadow-lg shadow-primary/30"
                 >
-                  <Sparkles className="w-6 h-6 text-white" />
+                  <Send className="w-6 h-6 text-white" />
                 </Button>
               </div>
             </div>
@@ -198,7 +197,7 @@ export default function DashboardPage() {
 
         <div className="lg:col-span-2 space-y-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
-            <Card className="border-none shadow-xl bg-card rounded-[2.5rem] group hover:-translate-y-2 transition-all p-2">
+            <Card className="border-none shadow-xl bg-card rounded-[2.5rem] group hover:-translate-y-2 transition-all p-2 text-white">
               <CardContent className="pt-8 px-8">
                 <div className="flex items-center gap-6">
                   <div className="p-5 bg-white/10 rounded-3xl group-hover:bg-primary transition-colors duration-300">
@@ -212,7 +211,7 @@ export default function DashboardPage() {
                 </div>
               </CardContent>
             </Card>
-            <Card className="border-none shadow-xl bg-card rounded-[2.5rem] group hover:-translate-y-2 transition-all p-2">
+            <Card className="border-none shadow-xl bg-card rounded-[2.5rem] group hover:-translate-y-2 transition-all p-2 text-white">
               <CardContent className="pt-8 px-8">
                 <div className="flex items-center gap-6">
                   <div className="p-5 bg-white/10 rounded-3xl group-hover:bg-accent transition-colors duration-300">
@@ -228,7 +227,7 @@ export default function DashboardPage() {
             </Card>
           </div>
 
-          <Card className="border-none shadow-2xl bg-card rounded-[3rem] overflow-hidden p-8">
+          <Card className="border-none shadow-2xl bg-card rounded-[3rem] overflow-hidden p-8 text-white">
             <CardHeader className="flex flex-row items-start justify-between pb-8">
               <div>
                 <CardTitle className="font-black font-headline text-3xl text-white">Mental Pressure Detail</CardTitle>

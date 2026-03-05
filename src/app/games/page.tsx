@@ -25,16 +25,16 @@ export default function GamesPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 bg-background min-h-screen">
       <audio ref={popAudioRef} src="https://actions.google.com/sounds/v1/foley/beads_pop.ogg" />
       
-      <div>
+      <div className="pt-8">
         <h1 className="text-4xl font-black font-headline mb-2 text-blue-900">Mood Booster Zone</h1>
-        <p className="text-muted-foreground font-medium italic">Interactive tools designed to distract and delight.</p>
+        <p className="text-muted-foreground font-medium italic">Interactive tools designed to distract and delight with realistic feedback.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="border-none shadow-2xl bg-card rounded-[3rem] overflow-hidden group">
+        <Card className="border-none shadow-2xl bg-card rounded-[3rem] overflow-hidden group text-white">
           <CardHeader className="bg-primary/20 p-8 border-b border-white/5">
             <CardTitle className="font-headline flex items-center gap-2 text-white text-2xl font-black">
               <MousePointer2 className="w-6 h-6" />
@@ -61,7 +61,7 @@ export default function GamesPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-2xl bg-card rounded-[3rem] overflow-hidden group">
+        <Card className="border-none shadow-2xl bg-card rounded-[3rem] overflow-hidden group text-white">
           <CardHeader className="bg-accent/20 p-8 border-b border-white/5">
             <CardTitle className="font-headline flex items-center gap-2 text-white text-2xl font-black">
               <Palette className="w-6 h-6" />
@@ -85,7 +85,7 @@ export default function GamesPage() {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-2 border-none shadow-2xl bg-card rounded-[3rem] overflow-hidden">
+        <Card className="lg:col-span-2 border-none shadow-2xl bg-card rounded-[3rem] overflow-hidden text-white">
           <CardHeader className="border-b border-white/5 bg-white/5 p-8">
             <CardTitle className="font-headline flex items-center gap-2 text-white text-2xl font-black">
               <BookOpen className="w-6 h-6 text-primary" />

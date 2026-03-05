@@ -11,7 +11,8 @@ import {
   ArrowLeft,
   Flame,
   Droplets,
-  Sunrise
+  Sunrise,
+  VolumeX
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -89,21 +90,16 @@ export default function SafeSpacePage() {
 
   useEffect(() => {
     if (isPlaying && audioRef.current) {
-      audioRef.current.play();
+      audioRef.current.play().catch(() => setIsPlaying(false));
+    } else {
+      audioRef.current?.pause();
     }
   }, [activeEnv, isPlaying]);
 
-  const togglePlay = () => {
-    if (isPlaying) {
-      audioRef.current?.pause();
-    } else {
-      audioRef.current?.play();
-    }
-    setIsPlaying(!isPlaying);
-  };
+  const togglePlay = () => setIsPlaying(!isPlaying);
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 overflow-hidden flex flex-col bg-background">
       <audio ref={audioRef} src={activeEnv.sound} loop />
       
       {/* Background Image with Overlay */}
@@ -113,6 +109,7 @@ export default function SafeSpacePage() {
           alt={activeEnv.name} 
           fill 
           className="object-cover transition-opacity duration-1000"
+          priority
         />
         <div className={`absolute inset-0 bg-gradient-to-t ${activeEnv.color} opacity-40 mix-blend-multiply`} />
         <div className="absolute inset-0 bg-primary/20 backdrop-blur-[2px]" />
@@ -131,7 +128,7 @@ export default function SafeSpacePage() {
             onClick={togglePlay}
             className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md hover:bg-white/20"
           >
-            <Volume2 className={`w-6 h-6 ${isPlaying ? 'text-accent' : 'text-white'}`} />
+            {isPlaying ? <Volume2 className="w-6 h-6 text-accent" /> : <VolumeX className="w-6 h-6 text-white" />}
           </Button>
         </div>
       </div>
@@ -143,7 +140,7 @@ export default function SafeSpacePage() {
           <p className="text-2xl md:text-3xl font-light italic text-white/90 drop-shadow-md">"{activeEnv.quote}"</p>
         </div>
 
-        <div className="mt-12 flex flex-col md:flex-row gap-4">
+        <div className="mt-12">
           <Button 
             size="lg" 
             onClick={togglePlay}
@@ -151,13 +148,13 @@ export default function SafeSpacePage() {
               isPlaying ? 'bg-accent text-white hover:bg-accent/90' : 'bg-white text-primary hover:bg-white/90'
             }`}
           >
-            {isPlaying ? "Pause Sound" : "Listen to Nature"}
+            {isPlaying ? "Pause Ambiance" : "Play Nature Sound"}
           </Button>
         </div>
       </div>
 
       {/* Selector Overlay */}
-      <div className="relative z-10 p-8 bg-card/20 backdrop-blur-3xl border-t border-white/10">
+      <div className="relative z-10 p-8 bg-card/40 backdrop-blur-3xl border-t border-white/10">
         <div className="max-w-6xl mx-auto flex flex-col items-center gap-6">
           <p className="text-white/60 text-[10px] font-black uppercase tracking-[0.4em]">Choose Your Haven</p>
           <div className="flex flex-wrap justify-center gap-4">
