@@ -86,7 +86,7 @@ export default function HomePage() {
       </div>
 
       <footer className="mt-20 text-primary/30 text-xs font-bold uppercase tracking-widest relative z-10 flex flex-col items-center gap-4">
-        <div>© 2024 ZENOVA SOLUTIONS • DATA PRIVACY PROTECTED</div>
+        <div>© 2026 ZENOVA SOLUTION • DATA PRIVACY PROTECTED</div>
       </footer>
     </div>
   );
