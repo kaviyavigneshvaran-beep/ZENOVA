@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -13,7 +12,8 @@ import {
   Flame,
   Droplets,
   Sunrise,
-  VolumeX
+  VolumeX,
+  Play
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -89,29 +89,36 @@ export default function SafeSpacePage() {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  // Sync audio with environment changes
   useEffect(() => {
     if (audioRef.current) {
-      // When environment changes, force reload the audio source
+      audioRef.current.pause();
+      audioRef.current.src = activeEnv.sound;
       audioRef.current.load();
       if (isPlaying) {
-        const playPromise = audioRef.current.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(error => {
-            console.error("Playback failed:", error);
-            setIsPlaying(false);
-          });
-        }
-      } else {
-        audioRef.current.pause();
+        audioRef.current.play().catch(e => console.error("Auto-play blocked", e));
       }
     }
-  }, [activeEnv, isPlaying]);
+  }, [activeEnv.id]);
 
-  const togglePlay = () => setIsPlaying(!isPlaying);
+  const togglePlay = () => {
+    if (!audioRef.current) return;
+    if (isPlaying) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    } else {
+      audioRef.current.play().then(() => {
+        setIsPlaying(true);
+      }).catch(e => {
+        console.error("Playback failed", e);
+        setIsPlaying(false);
+      });
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden flex flex-col bg-background">
-      <audio ref={audioRef} src={activeEnv.sound} loop />
+      <audio ref={audioRef} loop preload="auto" />
       
       <div className="absolute inset-0 transition-all duration-1000">
         <Image 
@@ -136,7 +143,7 @@ export default function SafeSpacePage() {
             variant="ghost" 
             size="icon" 
             onClick={togglePlay}
-            className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md hover:bg-white/20"
+            className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-md hover:bg-white/20 border border-white/10"
           >
             {isPlaying ? <Volume2 className="w-6 h-6 text-accent" /> : <VolumeX className="w-6 h-6 text-white" />}
           </Button>
@@ -153,11 +160,21 @@ export default function SafeSpacePage() {
           <Button 
             size="lg" 
             onClick={togglePlay}
-            className={`rounded-full px-12 h-16 text-xl font-black shadow-2xl transition-all duration-500 ${
+            className={`rounded-full px-12 h-20 text-2xl font-black shadow-2xl transition-all duration-500 scale-110 flex gap-3 ${
               isPlaying ? 'bg-accent text-white hover:bg-accent/90' : 'bg-white text-primary hover:bg-white/90'
             }`}
           >
-            {isPlaying ? "Pause Ambiance" : "Play Nature Sound"}
+            {isPlaying ? (
+              <>
+                <VolumeX className="w-8 h-8" />
+                Pause Harmony
+              </>
+            ) : (
+              <>
+                <Play className="w-8 h-8 fill-current" />
+                Play Nature Sound
+              </>
+            )}
           </Button>
         </div>
       </div>
