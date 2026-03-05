@@ -6,41 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Leaf, Sparkles, ArrowLeft } from "lucide-react";
-import { aiMentalStateAssessment } from "@/ai/flows/ai-mental-state-assessment-flow";
+import { aiMentalStateAssessment, questions as QUESTIONS } from "@/ai/flows/ai-mental-state-assessment-flow";
 import Link from "next/link";
-
-const QUESTIONS = [
-  'Do you feel stressed most days?',
-  'Do you find it difficult to relax?',
-  'Feeling emotionally tired or drained?',
-  'Struggle to focus on studies/work?',
-  'Responsibilities feel overwhelming?',
-  'Worry a lot about your future?',
-  'Trouble sleeping recently?',
-  'Still feel tired after resting?',
-  'Lost interest in happy things?',
-  'Feel lonely around others?',
-  'Pressure from family/work?',
-  'Anxious without knowing why?',
-  'Overthink small problems?',
-  'Irritated or frustrated easily?',
-  'Compare yourself with others?',
-  'Use phone to escape stress?',
-  'Stress affecting physical health?',
-  'Lack support from others?',
-  'Feel hopeless about the future?',
-  'Feel like giving up?',
-  'Do you feel a sense of dread in the morning?',
-  'Are you avoiding social interactions lately?',
-  'Do you feel disconnected from your body?',
-  'Is it hard to make simple decisions?',
-  'Do you feel like you are "on edge" constantly?',
-  'Have you noticed changes in your appetite?',
-  'Do you feel misunderstood by those closest to you?',
-  'Is your mind racing with intrusive thoughts?',
-  'Do you feel like you are losing control?',
-  'Are you finding it hard to find beauty in life?'
-];
 
 const OPTIONS = [
   { label: "Never", value: 0 },
@@ -104,7 +71,7 @@ export default function SurveyPage() {
             <Sparkles className="w-6 h-6 text-white" />
           </div>
           <div className="bg-card text-white p-6 rounded-3xl rounded-tl-none shadow-xl max-w-[85%] border border-white/10">
-            <p className="font-medium">Hi 👋 I’m Zenova. I want to understand exactly how your heart is feeling today. Let's go through these together, one by one.</p>
+            <p className="font-medium">Hi 👋 I’m Zenova. I want to understand exactly how your heart is feeling today. Let's go through these 40 questions together, one by one.</p>
           </div>
         </div>
 

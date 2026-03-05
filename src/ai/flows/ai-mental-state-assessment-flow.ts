@@ -1,13 +1,13 @@
 'use server';
 /**
  * @fileOverview Deep AI mental state assessment flow for Zenova.
- * Now expanded to cover a wider range of emotional states and cognitive markers.
+ * Expanded to 40 questions for high-resolution emotional mapping.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-const QUESTIONS_COUNT = 30;
+const QUESTIONS_COUNT = 40;
 
 const AiMentalStateAssessmentInputSchema = z.object({
   answers: z.array(z.number().min(0).max(4)).length(QUESTIONS_COUNT).describe(`An array of ${QUESTIONS_COUNT} survey answers (0-4).`),
@@ -27,7 +27,7 @@ const AiMentalStateAssessmentOutputSchema = z.object({
 });
 export type AiMentalStateAssessmentOutput = z.infer<typeof AiMentalStateAssessmentOutputSchema>;
 
-const questions = [
+export const questions = [
   'Do you feel stressed most days?',
   'Do you find it difficult to relax?',
   'Feeling emotionally tired or drained?',
@@ -57,14 +57,24 @@ const questions = [
   'Do you feel misunderstood by those closest to you?',
   'Is your mind racing with intrusive thoughts?',
   'Do you feel like you are losing control?',
-  'Are you finding it hard to find beauty in life?'
+  'Are you finding it hard to find beauty in life?',
+  'Do you feel like you\'re carrying a heavy burden?',
+  'Is your mind often filled with "what if" scenarios?',
+  'Do you find it hard to feel excited about things you used to love?',
+  'Are you feeling physically tense or tight in your body?',
+  'Does it feel like your emotions are "muted" or numb?',
+  'Do you feel a need to hide your true feelings from others?',
+  'Is your sense of time feeling distorted or slow?',
+  'Do you feel like you are constantly waiting for something bad to happen?',
+  'Are you finding it difficult to forgive yourself for small mistakes?',
+  'Do you feel a longing for a sense of belonging?'
 ];
 
 const mentalStateAssessmentPrompt = ai.definePrompt({
   name: 'mentalStateAssessmentPrompt',
   input: { schema: z.object({ answersWithQuestions: z.string() }) },
   output: { schema: AiMentalStateAssessmentOutputSchema },
-  prompt: `You are Zenova, a sophisticated mental health diagnostic AI. Analyze the following survey responses (scored 0-4).
+  prompt: `You are Zenova, a sophisticated mental health diagnostic AI. Analyze the following 40-question survey responses (scored 0-4).
 
 DIAGNOSTIC CRITERIA:
 1. Normal (Green): Low total score. High emotional resilience, stable mood.
