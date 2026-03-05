@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -30,6 +29,7 @@ export default function ActivitiesPage() {
     if (savedResult) {
       try {
         const parsed = JSON.parse(savedResult);
+        // Defensive check for legacy data
         if (parsed && !parsed.analysis) {
           parsed.analysis = { cognitiveLoad: 0, emotionalResilience: 0, socialConnectivity: 0, sleepHygiene: 0 };
         }
