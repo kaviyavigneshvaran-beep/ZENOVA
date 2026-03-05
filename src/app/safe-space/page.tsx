@@ -26,7 +26,7 @@ const ENVIRONMENTS = [
     icon: Waves, 
     color: "from-blue-600 to-cyan-800", 
     image: "https://picsum.photos/seed/beach-zen/1920/1080",
-    sound: "https://actions.google.com/sounds/v1/water/waves_crashing_on_shore.ogg",
+    sound: "https://image2url.com/r2/default/audio/1772728861468-216a3d2f-b259-4890-9963-c56a422c8097.mp3",
     quote: "The waves are whispering peace to your soul."
   },
   { 
@@ -90,17 +90,13 @@ export default function SafeSpacePage() {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Sync audio with environment changes
   useEffect(() => {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.src = activeEnv.sound;
       audioRef.current.load();
       if (isPlaying) {
-        audioRef.current.play().catch(e => {
-          console.error("Playback failed or blocked by browser policy", e);
-          setIsPlaying(false);
-        });
+        audioRef.current.play().catch(() => setIsPlaying(false));
       }
     }
   }, [activeEnv.id]);
@@ -111,12 +107,7 @@ export default function SafeSpacePage() {
       audioRef.current.pause();
       setIsPlaying(false);
     } else {
-      audioRef.current.play().then(() => {
-        setIsPlaying(true);
-      }).catch(e => {
-        console.error("Playback failed. Please interact with the page first.", e);
-        setIsPlaying(false);
-      });
+      audioRef.current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
     }
   };
 
@@ -165,7 +156,7 @@ export default function SafeSpacePage() {
             size="lg" 
             onClick={togglePlay}
             className={`rounded-full px-12 h-24 text-2xl font-black shadow-2xl transition-all duration-500 scale-110 flex gap-4 uppercase tracking-widest ${
-              isPlaying ? 'bg-accent text-white hover:bg-accent/90' : 'bg-white text-primary hover:bg-white/90 animate-pulse'
+              isPlaying ? 'bg-accent text-white hover:bg-accent/90 shadow-accent/20' : 'bg-white text-primary hover:bg-white/90 animate-pulse'
             }`}
           >
             {isPlaying ? (
