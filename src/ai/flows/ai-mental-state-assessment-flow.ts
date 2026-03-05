@@ -13,11 +13,16 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-// Input Schema
+// Input Schema for the Flow
 const AiMentalStateAssessmentInputSchema = z.object({
   answers: z.array(z.number().min(0).max(4)).length(20).describe('An array of 20 answers to the mental state survey, each rated from 0 (Never) to 4 (Always).'),
 });
 export type AiMentalStateAssessmentInput = z.infer<typeof AiMentalStateAssessmentInputSchema>;
+
+// Input Schema for the Prompt (Internal)
+const PromptInputSchema = z.object({
+  answersWithQuestions: z.string().describe('A formatted string containing questions and their respective answers.'),
+});
 
 // Output Schema
 const AiMentalStateAssessmentOutputSchema = z.object({
@@ -58,22 +63,13 @@ const questions = [
 // Prompt Definition
 const mentalStateAssessmentPrompt = ai.definePrompt({
   name: 'mentalStateAssessmentPrompt',
-  input: { schema: AiMentalStateAssessmentInputSchema },
+  input: { schema: PromptInputSchema },
   output: { schema: AiMentalStateAssessmentOutputSchema },
   prompt: `You are an AI assistant for Zenova Solution Activities, specializing in mental well-being assessment.
 Your task is to analyze a user's responses to a 20-question survey and determine their mental state risk level, categorized as 'mild', 'moderate', 'high', or 'critical'. You must also provide a percentage intensity score (0-100) for several pressure categories and a concise summary.
 
-The user's answers are provided as an array of numbers, where each index corresponds to a question (starting from 0 for Q1), and the value represents their response:
-0 = Never
-1 = Rarely
-2 = Sometimes
-3 = Often
-4 = Always
-
-Here are the questions and the user's answers:
-{{#each answers as |answer index|}}
-  Q{{add index 1}}: {{getQuestion index}} - Answer: {{answer}}
-{{/each}}
+The user's answers are provided as a list where each item includes the question text and the rating given:
+{{{answersWithQuestions}}}
 
 Analyze the answers and calculate intensity scores for the following categories:
 - **Stress & Pressure**: Q1, Q5, Q11. Max raw score for this category: 3 questions * 4 (Always) = 12. Scale to 0-100%.
@@ -93,10 +89,6 @@ Based on the overall pattern of answers and specific attention to the 'Hopelessn
 Ensure the 'pressureCategories' in your output JSON uses the exact category names provided above.
 Provide a concise, empathetic summary of your assessment, explaining the assigned risk level and highlighting 1-2 most impactful pressure categories.
 `,
-  helpers: {
-    add: (a: number, b: number) => a + b,
-    getQuestion: (index: number) => questions[index]
-  }
 });
 
 // Flow Definition
@@ -107,7 +99,14 @@ const aiMentalStateAssessmentFlow = ai.defineFlow(
     outputSchema: AiMentalStateAssessmentOutputSchema,
   },
   async (input) => {
-    const { output } = await mentalStateAssessmentPrompt(input);
+    // Pre-process the answers into a formatted string to avoid issues with Handlebars helpers
+    const answersWithQuestions = input.answers.map((answer, index) => {
+      const questionText = questions[index];
+      const answerLabel = ['Never', 'Rarely', 'Sometimes', 'Often', 'Always'][answer];
+      return `Q${index + 1}: ${questionText} - Answer: ${answerLabel} (${answer})`;
+    }).join('\n');
+
+    const { output } = await mentalStateAssessmentPrompt({ answersWithQuestions });
     if (!output) {
       throw new Error('Failed to get mental state assessment from the prompt.');
     }
