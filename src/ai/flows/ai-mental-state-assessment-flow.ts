@@ -70,7 +70,8 @@ export async function aiMentalStateAssessment(input: AiMentalStateAssessmentInpu
   
   try {
     const { output } = await mentalStateAssessmentPrompt({ answersWithQuestions });
-    return output!;
+    if (!output) throw new Error('No output from AI');
+    return output;
   } catch (error) {
     console.error("AI Assessment Error:", error);
     // Robust fallback logic for stability

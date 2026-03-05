@@ -47,22 +47,16 @@ const HumanlyAvatar = ({ mood }: { mood: string }) => {
       <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center border-2 border-white/20 shadow-2xl overflow-hidden">
         {/* Animated Face */}
         <svg viewBox="0 0 100 100" className={`w-full h-full p-4 ${moodColors} fill-current`}>
-          {/* Head Shape */}
           <circle cx="50" cy="50" r="40" fill="currentColor" opacity="0.1" />
-          {/* Eyes */}
           <circle cx="35" cy="45" r="5" className="animate-blink" transform-origin="35 45" />
           <circle cx="65" cy="45" r="5" className="animate-blink" transform-origin="65 45" />
-          {/* Mouth based on mood */}
           {mood === 'Happy' && <path d="M35 65 Q50 80 65 65" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />}
           {mood === 'Concerned' && <path d="M35 70 Q50 65 65 70" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />}
           {mood === 'Motivational' && <path d="M35 75 Q50 70 65 75" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />}
           {mood === 'Supportive' && <circle cx="50" cy="70" r="4" fill="currentColor" />}
         </svg>
-        
-        {/* Breathing aura */}
         <div className="absolute inset-0 rounded-full border-4 border-current opacity-20 animate-breathing" />
       </div>
-      
       <div className="absolute -bottom-2 -right-2 bg-white rounded-full p-2 shadow-lg scale-110">
         <Heart className={`w-6 h-6 ${moodColors} fill-current`} />
       </div>
@@ -111,11 +105,16 @@ export default function DashboardPage() {
     'High Risk': { label: "Supportive", color: "text-red-400", bg: "bg-red-500/20", badge: "bg-red-500", chart: "#f87171" }
   }[result?.riskLevel || 'Normal'];
 
-  const pressureData = result ? Object.entries(result.pressureCategories).map(([name, value]) => ({ name, value })) : [
-    { name: "General Stress", value: 45 },
-    { name: "Emotional Fatigue", value: 30 },
-    { name: "Social Anxiety", value: 55 },
-    { name: "Future Worry", value: 40 },
+  const pressureData = result ? [
+    { name: "Cognitive", value: result.analysis.cognitiveLoad },
+    { name: "Resilience", value: result.analysis.emotionalResilience },
+    { name: "Social", value: result.analysis.socialConnectivity },
+    { name: "Sleep", value: result.analysis.sleepHygiene },
+  ] : [
+    { name: "Stress", value: 45 },
+    { name: "Fatigue", value: 30 },
+    { name: "Social", value: 55 },
+    { name: "Future", value: 40 },
   ];
 
   return (
