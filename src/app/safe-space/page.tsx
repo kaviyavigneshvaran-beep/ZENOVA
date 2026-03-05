@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -96,7 +97,10 @@ export default function SafeSpacePage() {
       audioRef.current.src = activeEnv.sound;
       audioRef.current.load();
       if (isPlaying) {
-        audioRef.current.play().catch(e => console.error("Auto-play blocked", e));
+        audioRef.current.play().catch(e => {
+          console.error("Playback failed or blocked by browser policy", e);
+          setIsPlaying(false);
+        });
       }
     }
   }, [activeEnv.id]);
@@ -110,7 +114,7 @@ export default function SafeSpacePage() {
       audioRef.current.play().then(() => {
         setIsPlaying(true);
       }).catch(e => {
-        console.error("Playback failed", e);
+        console.error("Playback failed. Please interact with the page first.", e);
         setIsPlaying(false);
       });
     }
@@ -152,7 +156,7 @@ export default function SafeSpacePage() {
 
       <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-6 text-center text-white">
         <div className="mt-16 max-w-2xl animate-in fade-in slide-in-from-bottom-8 duration-1000">
-          <h2 className="text-5xl md:text-7xl font-black font-headline mb-6 drop-shadow-2xl">{activeEnv.name}</h2>
+          <h2 className="text-5xl md:text-7xl font-black font-headline mb-6 drop-shadow-2xl uppercase tracking-tighter">{activeEnv.name}</h2>
           <p className="text-2xl md:text-3xl font-light italic text-white/90 drop-shadow-md">"{activeEnv.quote}"</p>
         </div>
 
@@ -160,41 +164,41 @@ export default function SafeSpacePage() {
           <Button 
             size="lg" 
             onClick={togglePlay}
-            className={`rounded-full px-12 h-20 text-2xl font-black shadow-2xl transition-all duration-500 scale-110 flex gap-3 ${
-              isPlaying ? 'bg-accent text-white hover:bg-accent/90' : 'bg-white text-primary hover:bg-white/90'
+            className={`rounded-full px-12 h-24 text-2xl font-black shadow-2xl transition-all duration-500 scale-110 flex gap-4 uppercase tracking-widest ${
+              isPlaying ? 'bg-accent text-white hover:bg-accent/90' : 'bg-white text-primary hover:bg-white/90 animate-pulse'
             }`}
           >
             {isPlaying ? (
               <>
                 <VolumeX className="w-8 h-8" />
-                Pause Harmony
+                Pause Sound
               </>
             ) : (
               <>
                 <Play className="w-8 h-8 fill-current" />
-                Play Nature Sound
+                Activate Sound
               </>
             )}
           </Button>
         </div>
       </div>
 
-      <div className="relative z-10 p-8 bg-card/40 backdrop-blur-3xl border-t border-white/10">
+      <div className="relative z-10 p-8 bg-card/60 backdrop-blur-3xl border-t border-white/10">
         <div className="max-w-6xl mx-auto flex flex-col items-center gap-6">
-          <p className="text-white/60 text-[10px] font-black uppercase tracking-[0.4em]">Choose Your Haven</p>
+          <p className="text-white/60 text-[10px] font-black uppercase tracking-[0.4em]">Environmental Haven Selection</p>
           <div className="flex flex-wrap justify-center gap-4">
             {ENVIRONMENTS.map((env) => (
               <button
                 key={env.id}
                 onClick={() => setActiveEnv(env)}
-                className={`flex items-center gap-3 px-6 py-4 rounded-2xl transition-all border ${
+                className={`flex items-center gap-3 px-6 py-5 rounded-2xl transition-all border ${
                   activeEnv.id === env.id 
                     ? 'bg-white text-primary border-white shadow-xl scale-105' 
                     : 'bg-white/10 text-white border-white/10 hover:bg-white/20'
                 }`}
               >
                 <env.icon className="w-5 h-5" />
-                <span className="font-black text-sm">{env.name}</span>
+                <span className="font-black text-xs uppercase tracking-widest">{env.name}</span>
               </button>
             ))}
           </div>
