@@ -4,8 +4,8 @@
 
 @layer base {
   :root {
-    --background: 198 100% 95%; /* Very Light Blue */
-    --foreground: 217 91% 10%; /* Very Dark Blue for high contrast text on light bg */
+    --background: 198 100% 95%; /* Light Blue Background */
+    --foreground: 217 91% 10%; 
     --card: 217 91% 25%; /* Deep Blue cards */
     --card-foreground: 0 0% 100%; /* Pure White Font #FFFFFF */
     --popover: 217 91% 20%;
@@ -45,12 +45,12 @@
 }
 
 @keyframes breathing {
-  0%, 100% { transform: scale(1); opacity: 0.6; }
-  50% { transform: scale(1.15); opacity: 1; }
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.05); opacity: 1; }
 }
 
 .animate-breathing {
-  animation: breathing 6s ease-in-out infinite;
+  animation: breathing 4s ease-in-out infinite;
 }
 
 @keyframes float {
@@ -60,7 +60,16 @@
 }
 
 .animate-float {
-  animation: float 4s ease-in-out infinite;
+  animation: float 5s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+.animate-blink {
+  animation: blink 4s infinite;
 }
 
 ::-webkit-scrollbar {

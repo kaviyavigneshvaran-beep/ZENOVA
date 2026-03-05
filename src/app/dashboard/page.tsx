@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -12,7 +11,8 @@ import {
   YAxis, 
   CartesianGrid, 
   Tooltip, 
-  ResponsiveContainer
+  ResponsiveContainer,
+  Cell
 } from "recharts";
 import { 
   Smartphone, 
@@ -20,11 +20,9 @@ import {
   Sparkles, 
   MessageCircle,
   Stethoscope,
-  UserCircle2,
-  Heart,
-  Volume2
+  Volume2,
+  Heart
 } from "lucide-react";
-import Link from "next/link";
 import { AiMentalStateAssessmentOutput } from "@/ai/flows/ai-mental-state-assessment-flow";
 import { getEmotionalSupportResponse } from "@/ai/flows/ai-emotional-support-companion-flow";
 import { textToSpeech } from "@/ai/flows/tts-flow";
@@ -45,9 +43,27 @@ const HumanlyAvatar = ({ mood }: { mood: string }) => {
   }[mood] || 'text-white';
 
   return (
-    <div className="relative inline-block">
-      <UserCircle2 className={`w-32 h-32 md:w-48 md:h-48 ${moodColors} drop-shadow-2xl`} />
-      <div className="absolute -bottom-2 -right-2 bg-white rounded-full p-2 shadow-lg">
+    <div className="relative inline-block animate-float">
+      <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center border-2 border-white/20 shadow-2xl overflow-hidden">
+        {/* Animated Face */}
+        <svg viewBox="0 0 100 100" className={`w-full h-full p-4 ${moodColors} fill-current`}>
+          {/* Head Shape */}
+          <circle cx="50" cy="50" r="40" fill="currentColor" opacity="0.1" />
+          {/* Eyes */}
+          <circle cx="35" cy="45" r="5" className="animate-blink" transform-origin="35 45" />
+          <circle cx="65" cy="45" r="5" className="animate-blink" transform-origin="65 45" />
+          {/* Mouth based on mood */}
+          {mood === 'Happy' && <path d="M35 65 Q50 80 65 65" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />}
+          {mood === 'Concerned' && <path d="M35 70 Q50 65 65 70" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />}
+          {mood === 'Motivational' && <path d="M35 75 Q50 70 65 75" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />}
+          {mood === 'Supportive' && <circle cx="50" cy="70" r="4" fill="currentColor" />}
+        </svg>
+        
+        {/* Breathing aura */}
+        <div className="absolute inset-0 rounded-full border-4 border-current opacity-20 animate-breathing" />
+      </div>
+      
+      <div className="absolute -bottom-2 -right-2 bg-white rounded-full p-2 shadow-lg scale-110">
         <Heart className={`w-6 h-6 ${moodColors} fill-current`} />
       </div>
     </div>
@@ -89,17 +105,17 @@ export default function DashboardPage() {
   };
 
   const avatarStyles = {
-    'Normal': { label: "Happy", color: "text-green-400", bg: "bg-green-500/20", badge: "bg-green-500" },
-    'Stress': { label: "Concerned", color: "text-yellow-400", bg: "bg-yellow-500/20", badge: "bg-yellow-500" },
-    'Depression': { label: "Motivational", color: "text-orange-400", bg: "bg-orange-500/20", badge: "bg-orange-500" },
-    'High Risk': { label: "Supportive", color: "text-red-400", bg: "bg-red-500/20", badge: "bg-red-500" }
+    'Normal': { label: "Happy", color: "text-green-400", bg: "bg-green-500/20", badge: "bg-green-500", chart: "#4ade80" },
+    'Stress': { label: "Concerned", color: "text-yellow-400", bg: "bg-yellow-500/20", badge: "bg-yellow-500", chart: "#facc15" },
+    'Depression': { label: "Motivational", color: "text-orange-400", bg: "bg-orange-500/20", badge: "bg-orange-500", chart: "#fb923c" },
+    'High Risk': { label: "Supportive", color: "text-red-400", bg: "bg-red-500/20", badge: "bg-red-500", chart: "#f87171" }
   }[result?.riskLevel || 'Normal'];
 
   const pressureData = result ? Object.entries(result.pressureCategories).map(([name, value]) => ({ name, value })) : [
-    { name: "Stress", value: 45 },
-    { name: "Anxiety", value: 30 },
-    { name: "Emotional", value: 55 },
-    { name: "Sleep", value: 20 },
+    { name: "General Stress", value: 45 },
+    { name: "Emotional Fatigue", value: 30 },
+    { name: "Social Anxiety", value: 55 },
+    { name: "Future Worry", value: 40 },
   ];
 
   return (
@@ -133,15 +149,15 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <Card className="lg:col-span-1 border-none shadow-2xl bg-card rounded-[3rem] overflow-hidden flex flex-col group transition-all duration-500">
           <CardHeader className={`${avatarStyles.bg} p-10 text-center border-b border-white/5`}>
-            <div className="flex justify-center mb-6 animate-float">
+            <div className="flex justify-center mb-6">
               <HumanlyAvatar mood={avatarStyles.label} />
             </div>
-            <CardTitle className={`text-3xl font-black font-headline text-white`}>Zenova Companion</CardTitle>
-            <CardDescription className="font-bold mt-2 text-white/50 uppercase tracking-[0.2em] text-[10px]">Mood: {avatarStyles.label}</CardDescription>
+            <CardTitle className="text-3xl font-black font-headline text-white">Zenova Companion</CardTitle>
+            <CardDescription className="font-bold mt-2 text-white/50 uppercase tracking-[0.2em] text-[10px]">Active Pulse: Connected</CardDescription>
           </CardHeader>
           <CardContent className="p-10 flex-1 flex flex-col justify-between text-white">
             <div className="space-y-6">
-              <div className="p-6 bg-white/5 rounded-3xl italic text-lg text-white/90 border border-white/10 backdrop-blur-xl shadow-inner">
+              <div className="p-6 bg-white/5 rounded-3xl italic text-lg text-white/90 border border-white/10 backdrop-blur-xl shadow-inner min-h-[100px] flex items-center justify-center">
                 {aiResponse || "Hi! I'm your digital companion. How is your heart feeling today?"}
               </div>
               {audioUrl && (
@@ -170,10 +186,6 @@ export default function DashboardPage() {
                 >
                   <Sparkles className="w-6 h-6 text-white" />
                 </Button>
-              </div>
-              <div className="flex items-center justify-center gap-2">
-                 <div className="w-1.5 h-1.5 rounded-full bg-accent animate-ping" />
-                 <p className="text-[10px] text-center text-white/30 uppercase tracking-[0.3em] font-black">AI Active</p>
               </div>
             </div>
           </CardContent>
@@ -215,19 +227,19 @@ export default function DashboardPage() {
             <CardHeader className="flex flex-row items-start justify-between pb-8">
               <div>
                 <CardTitle className="font-black font-headline text-3xl text-white">Mental Pressure Detail</CardTitle>
-                <CardDescription className="text-white/40 font-bold text-sm mt-1 uppercase tracking-widest">Real-time Analytics Breakdown</CardDescription>
+                <CardDescription className="text-white/40 font-bold text-sm mt-1 uppercase tracking-widest">Live Breakdown from Latest Assessment</CardDescription>
               </div>
             </CardHeader>
             <CardContent className="h-[300px] p-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={pressureData}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 14, fill: '#fff', opacity: 0.5, fontWeight: 700}} />
-                  <YAxis hide />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fontSize: 12, fill: '#fff', opacity: 0.5, fontWeight: 700}} />
+                  <YAxis hide domain={[0, 100]} />
                   <Tooltip 
                     cursor={{fill: 'rgba(255, 255, 255, 0.05)'}}
                     contentStyle={{ 
-                      backgroundColor: '#1a365d', 
+                      backgroundColor: '#1e3a8a', 
                       borderRadius: '24px', 
                       border: 'none', 
                       boxShadow: '0 20px 50px rgba(0,0,0,0.5)', 
@@ -236,7 +248,11 @@ export default function DashboardPage() {
                       fontWeight: 800
                     }}
                   />
-                  <Bar dataKey="value" fill="hsl(var(--primary))" radius={[16, 16, 0, 0]} barSize={50} />
+                  <Bar dataKey="value" radius={[16, 16, 0, 0]} barSize={50}>
+                    {pressureData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={avatarStyles.chart} opacity={0.8 + (index * 0.05)} />
+                    ))}
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
