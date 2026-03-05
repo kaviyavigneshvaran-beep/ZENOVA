@@ -89,7 +89,6 @@ export default function SafetyHub() {
         
         recognitionRef.current.onresult = (event: any) => {
           const transcript = event.results[0][0].transcript;
-          setChatInput(transcript);
           handleSafetyChat(transcript);
         };
       }
