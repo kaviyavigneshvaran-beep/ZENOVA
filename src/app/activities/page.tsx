@@ -16,8 +16,6 @@ import {
   Timer, 
   Moon, 
   Music,
-  Mic,
-  Users,
   AlertTriangle,
   Download
 } from "lucide-react";
@@ -45,17 +43,17 @@ export default function ActivitiesPage() {
   }
 
   const riskColor = {
-    mild: "bg-green-500",
-    moderate: "bg-yellow-500",
-    high: "bg-orange-500",
-    critical: "bg-red-500"
+    'Normal': "bg-green-500",
+    'Stress': "bg-yellow-500",
+    'Depression': "bg-orange-500",
+    'High Risk': "bg-red-500"
   }[result.riskLevel];
 
   const riskText = {
-    mild: "Mild Stress - Low Risk",
-    moderate: "Moderate Stress - Reduce Pressure",
-    high: "High Stress - Stabilization Needed",
-    critical: "Critical Risk - Immediate Support"
+    'Normal': "Status: Normal - Maintaining Well-being",
+    'Stress': "Status: Stress - Stress Management Needed",
+    'Depression': "Status: Depression - Emotional Support Recommended",
+    'High Risk': "Status: High Risk - Immediate Care Suggested"
   }[result.riskLevel];
 
   return (
@@ -77,7 +75,7 @@ export default function ActivitiesPage() {
         </div>
         <Button variant="outline" className="flex gap-2 rounded-full border-primary text-primary hover:bg-primary/5">
           <Download className="w-4 h-4" />
-          Download Solution PDF
+          Download Report PDF
         </Button>
       </header>
 
@@ -147,7 +145,7 @@ export default function ActivitiesPage() {
         </Tabs>
       </section>
 
-      {result.riskLevel === 'critical' && (
+      {result.riskLevel === 'High Risk' && (
         <Card className="border-2 border-red-200 bg-red-50">
           <CardHeader>
             <CardTitle className="text-red-600 font-headline flex items-center gap-2">
@@ -155,7 +153,7 @@ export default function ActivitiesPage() {
               Immediate Crisis Support
             </CardTitle>
             <CardDescription className="text-red-700">
-              Your assessment indicates a high need for external support. You are not alone.
+              Your assessment indicates a critical need for external support. You are not alone.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid md:grid-cols-2 gap-4">
