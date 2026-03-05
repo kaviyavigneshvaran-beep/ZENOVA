@@ -1,17 +1,19 @@
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { UserCircle, Users, Sparkles, ShieldCheck } from 'lucide-react';
 
 const ZenovaLogo = ({ className = "w-24 h-24" }: { className?: string }) => (
-  <svg viewBox="0 0 100 100" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="50" cy="50" r="45" stroke="currentColor" strokeWidth="2" className="text-primary" />
-    <path d="M50 20C35 20 25 35 25 50C25 65 35 80 50 80C65 80 75 65 75 50C75 35 65 20 50 20Z" stroke="currentColor" strokeWidth="1.5" className="text-primary opacity-50" />
-    <path d="M50 30L55 45H70L58 55L63 70L50 60L37 70L42 55L30 45H45L50 30Z" fill="currentColor" className="text-primary" />
-    <path d="M40 50H25M75 50H60M50 25V40M50 75V60" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-accent" />
-    <circle cx="50" cy="50" r="4" fill="white" />
-  </svg>
+  <div className={className + " relative overflow-hidden rounded-[2rem]"}>
+    <Image 
+      src="https://image2url.com/r2/default/images/1772745196760-61a9c91f-3203-4f60-bb10-9e03e2eb868b.jpeg"
+      alt="Zenova Logo"
+      fill
+      className="object-cover"
+    />
+  </div>
 );
 
 export default function HomePage() {
@@ -24,7 +26,7 @@ export default function HomePage() {
       <div className="max-w-4xl w-full text-center mb-16 relative z-10">
         <div className="inline-flex flex-col items-center gap-4 mb-8">
           <div className="p-4 bg-white rounded-[2.5rem] shadow-2xl shadow-primary/10 animate-float">
-            <ZenovaLogo className="w-32 h-32 text-primary" />
+            <ZenovaLogo className="w-32 h-32" />
           </div>
           <div className="space-y-1">
             <h1 className="text-6xl font-black font-headline tracking-tighter text-primary uppercase">ZENOVA</h1>

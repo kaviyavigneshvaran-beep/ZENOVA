@@ -1,6 +1,8 @@
+
 "use client";
 
 import { use, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,10 +12,14 @@ import { ArrowLeft, User, Users } from "lucide-react";
 import Link from "next/link";
 
 const ZenovaLogo = ({ className = "w-12 h-12" }: { className?: string }) => (
-  <svg viewBox="0 0 100 100" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="50" cy="50" r="45" stroke="currentColor" strokeWidth="4" className="text-white" />
-    <path d="M50 30L55 45H70L58 55L63 70L50 60L37 70L42 55L30 45H45L50 30Z" fill="currentColor" className="text-white" />
-  </svg>
+  <div className={className + " relative overflow-hidden rounded-2xl"}>
+    <Image 
+      src="https://image2url.com/r2/default/images/1772745196760-61a9c91f-3203-4f60-bb10-9e03e2eb868b.jpeg"
+      alt="Zenova Logo"
+      fill
+      className="object-cover"
+    />
+  </div>
 );
 
 export default function LoginPage({ params }: { params: Promise<{ type: string }> }) {
@@ -24,8 +30,6 @@ export default function LoginPage({ params }: { params: Promise<{ type: string }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, logic for Firebase Auth/Firestore would go here
-    // For this prototype, we'll store the user type and redirect
     localStorage.setItem("zenova_user_type", resolvedParams.type);
     router.push("/dashboard");
   };
@@ -41,7 +45,7 @@ export default function LoginPage({ params }: { params: Promise<{ type: string }
         <CardHeader className="bg-primary p-10 text-center relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl" />
           <div className="mx-auto mb-6 bg-white/20 p-4 rounded-[2rem] w-fit shadow-xl">
-            <ZenovaLogo />
+            <ZenovaLogo className="w-16 h-16" />
           </div>
           <CardTitle className="text-4xl font-headline font-black tracking-tight mb-2">Zenova</CardTitle>
           <CardDescription className="text-white/80 font-bold uppercase tracking-widest text-xs">

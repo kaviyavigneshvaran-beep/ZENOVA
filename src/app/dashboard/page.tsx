@@ -1,6 +1,8 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,10 +31,14 @@ import { getEmotionalSupportResponse } from "@/ai/flows/ai-emotional-support-com
 import { textToSpeech } from "@/ai/flows/tts-flow";
 
 const ZenovaLogoSmall = ({ className = "w-8 h-8" }: { className?: string }) => (
-  <svg viewBox="0 0 100 100" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="50" cy="50" r="45" stroke="currentColor" strokeWidth="4" className="text-primary" />
-    <path d="M50 30L55 45H70L58 55L63 70L50 60L37 70L42 55L30 45H45L50 30Z" fill="currentColor" className="text-primary" />
-  </svg>
+  <div className={className + " relative overflow-hidden rounded-xl"}>
+    <Image 
+      src="https://image2url.com/r2/default/images/1772745196760-61a9c91f-3203-4f60-bb10-9e03e2eb868b.jpeg"
+      alt="Zenova Logo"
+      fill
+      className="object-cover"
+    />
+  </div>
 );
 
 const HumanlyAvatar = ({ mood }: { mood: string }) => {

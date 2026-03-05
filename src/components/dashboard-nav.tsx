@@ -1,6 +1,8 @@
+
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { 
   LayoutDashboard, 
@@ -16,12 +18,14 @@ import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 
 const ZenovaLogo = ({ className = "w-10 h-10" }: { className?: string }) => (
-  <svg viewBox="0 0 100 100" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-    <circle cx="50" cy="50" r="45" stroke="currentColor" strokeWidth="2" className="text-white" />
-    <path d="M50 30L55 45H70L58 55L63 70L50 60L37 70L42 55L30 45H45L50 30Z" fill="currentColor" className="text-white" />
-    <path d="M40 50H25M75 50H60M50 25V40M50 75V60" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-accent" />
-    <circle cx="50" cy="50" r="4" fill="hsl(var(--primary))" />
-  </svg>
+  <div className={className + " relative overflow-hidden rounded-2xl"}>
+    <Image 
+      src="https://image2url.com/r2/default/images/1772745196760-61a9c91f-3203-4f60-bb10-9e03e2eb868b.jpeg"
+      alt="Zenova Logo"
+      fill
+      className="object-cover"
+    />
+  </div>
 );
 
 const navItems = [
