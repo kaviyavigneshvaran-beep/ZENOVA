@@ -73,7 +73,15 @@ export default function DashboardPage() {
   useEffect(() => {
     const savedResult = localStorage.getItem("zenova_result");
     if (savedResult) {
-      setResult(JSON.parse(savedResult));
+      try {
+        const parsed = JSON.parse(savedResult);
+        // Robust check for the required analysis structure
+        if (parsed && parsed.analysis) {
+          setResult(parsed);
+        }
+      } catch (e) {
+        console.error("Failed to parse local mental health results", e);
+      }
     }
   }, []);
 
@@ -104,11 +112,11 @@ export default function DashboardPage() {
     'High Risk': { label: "Supportive", color: "text-red-400", bg: "bg-red-500/20", badge: "bg-red-500", chart: "#f87171" }
   }[result?.riskLevel || 'Normal'];
 
-  const pressureData = result ? [
-    { name: "Cognitive", value: result.analysis.cognitiveLoad },
-    { name: "Resilience", value: result.analysis.emotionalResilience },
-    { name: "Social", value: result.analysis.socialConnectivity },
-    { name: "Sleep", value: result.analysis.sleepHygiene },
+  const pressureData = (result && result.analysis) ? [
+    { name: "Cognitive", value: result.analysis.cognitiveLoad || 0 },
+    { name: "Resilience", value: result.analysis.emotionalResilience || 0 },
+    { name: "Social", value: result.analysis.socialConnectivity || 0 },
+    { name: "Sleep", value: result.analysis.sleepHygiene || 0 },
   ] : [
     { name: "Cognitive", value: 45 },
     { name: "Resilience", value: 60 },

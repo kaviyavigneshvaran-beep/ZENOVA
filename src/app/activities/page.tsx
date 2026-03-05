@@ -14,8 +14,7 @@ import {
   ShieldCheck,
   Users,
   MoonStar,
-  Activity,
-  Sparkles
+  Activity
 } from "lucide-react";
 import Link from "next/link";
 import { AiMentalStateAssessmentOutput } from "@/ai/flows/ai-mental-state-assessment-flow";
@@ -26,7 +25,16 @@ export default function ActivitiesPage() {
   useEffect(() => {
     const savedResult = localStorage.getItem("zenova_result");
     if (savedResult) {
-      setResult(JSON.parse(savedResult));
+      try {
+        const parsed = JSON.parse(savedResult);
+        // Ensure analysis exists to prevent runtime crashes
+        if (parsed && !parsed.analysis) {
+          parsed.analysis = { cognitiveLoad: 0, emotionalResilience: 0, socialConnectivity: 0, sleepHygiene: 0 };
+        }
+        setResult(parsed);
+      } catch (e) {
+        console.error(e);
+      }
     }
   }, []);
 
@@ -58,10 +66,10 @@ export default function ActivitiesPage() {
   }[result.riskLevel];
 
   const markers = [
-    { name: "Cognitive Load", value: result.analysis.cognitiveLoad, icon: BrainCircuit, color: "bg-blue-400" },
-    { name: "Emotional Resilience", value: result.analysis.emotionalResilience, icon: Activity, color: "bg-accent" },
-    { name: "Social Connectivity", value: result.analysis.socialConnectivity, icon: Users, color: "bg-green-400" },
-    { name: "Sleep Hygiene", value: result.analysis.sleepHygiene, icon: MoonStar, color: "bg-purple-400" },
+    { name: "Cognitive Load", value: result.analysis?.cognitiveLoad || 0, icon: BrainCircuit, color: "bg-blue-400" },
+    { name: "Emotional Resilience", value: result.analysis?.emotionalResilience || 0, icon: Activity, color: "bg-accent" },
+    { name: "Social Connectivity", value: result.analysis?.socialConnectivity || 0, icon: Users, color: "bg-green-400" },
+    { name: "Sleep Hygiene", value: result.analysis?.sleepHygiene || 0, icon: MoonStar, color: "bg-purple-400" },
   ];
 
   return (
