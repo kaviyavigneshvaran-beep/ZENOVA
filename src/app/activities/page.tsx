@@ -145,7 +145,7 @@ export default function ActivitiesPage() {
             <p className="text-white/60 font-medium">{riskStyles.respiratory}</p>
             <div className="relative aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-lg">
               <iframe 
-                src="https://www.youtube.com/embed/_fqr8XNubEI" 
+                src="https://www.youtube.com/embed/4XcCWlwnmCs" 
                 title="Respiratory Reset Guide"
                 className="absolute inset-0 w-full h-full"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
