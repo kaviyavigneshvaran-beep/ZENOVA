@@ -1,13 +1,13 @@
 'use server';
 /**
  * @fileOverview Deep AI mental state assessment flow for Zenova.
- * Expanded to 40 questions for high-resolution emotional mapping.
+ * Expanded to 70 questions for ultra-high-resolution emotional mapping.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-const QUESTIONS_COUNT = 40;
+const QUESTIONS_COUNT = 70;
 
 const AiMentalStateAssessmentInputSchema = z.object({
   answers: z.array(z.number().min(0).max(4)).length(QUESTIONS_COUNT).describe(`An array of ${QUESTIONS_COUNT} survey answers (0-4).`),
@@ -67,14 +67,44 @@ export const questions = [
   'Is your sense of time feeling distorted or slow?',
   'Do you feel like you are constantly waiting for something bad to happen?',
   'Are you finding it difficult to forgive yourself for small mistakes?',
-  'Do you feel a longing for a sense of belonging?'
+  'Do you feel a longing for a sense of belonging?',
+  'Do you feel like your potential is being wasted?',
+  'Is it hard for you to trust your own instincts right now?',
+  'Do you feel like you are performing a role rather than being yourself?',
+  'Are you sensitive to criticism or perceived judgment?',
+  'Do you feel a lack of purpose in your daily routine?',
+  'Is it difficult for you to maintain eye contact with others?',
+  'Do you feel like you are trapped in a cycle you can\'t break?',
+  'Are you experiencing frequent headaches or physical discomfort?',
+  'Do you find yourself withdrawing even when you need help?',
+  'Do you feel a sense of envy towards others\' apparent happiness?',
+  'Is your inner voice mostly critical or harsh?',
+  'Do you feel like the world is moving too fast for you?',
+  'Are you struggling to remember small details or appointments?',
+  'Do you feel a physical weight on your chest or shoulders?',
+  'Is it hard for you to imagine a positive outcome for your current situation?',
+  'Do you feel like you have to be "perfect" to be loved?',
+  'Are you neglecting your personal hygiene or surroundings?',
+  'Do you feel like your emotions are unpredictable or volatile?',
+  'Is it hard for you to ask for help when you are struggling?',
+  'Do you feel a lack of control over your own thoughts?',
+  'Are you finding it hard to enjoy the company of your friends?',
+  'Do you feel like your life is lacks meaningful direction?',
+  'Is your sleep interrupted by vivid or disturbing dreams?',
+  'Do you feel a constant need for validation from others?',
+  'Is it hard for you to be present in the current moment?',
+  'Do you feel like you are being watched or judged by strangers?',
+  'Are you experiencing a loss of interest in hobbies you once enjoyed?',
+  'Do you feel like you are running out of time to achieve your goals?',
+  'Is it difficult for you to feel compassion for yourself?',
+  'Do you feel a deep sense of dissatisfaction with your life?'
 ];
 
 const mentalStateAssessmentPrompt = ai.definePrompt({
   name: 'mentalStateAssessmentPrompt',
   input: { schema: z.object({ answersWithQuestions: z.string() }) },
   output: { schema: AiMentalStateAssessmentOutputSchema },
-  prompt: `You are Zenova, a sophisticated mental health diagnostic AI. Analyze the following 40-question survey responses (scored 0-4).
+  prompt: `You are Zenova, a sophisticated mental health diagnostic AI. Analyze the following 70-question survey responses (scored 0-4).
 
 DIAGNOSTIC CRITERIA:
 1. Normal (Green): Low total score. High emotional resilience, stable mood.

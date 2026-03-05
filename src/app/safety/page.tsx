@@ -71,29 +71,32 @@ export default function SafetyHub() {
     }
 
     try {
-      if (!recognitionRef.current) {
-        recognitionRef.current = new SpeechRecognition();
-        recognitionRef.current.continuous = false;
-        recognitionRef.current.interimResults = false;
-        recognitionRef.current.lang = 'en-US';
-
-        recognitionRef.current.onstart = () => setIsListening(true);
-        recognitionRef.current.onend = () => setIsListening(false);
-        recognitionRef.current.onerror = (event: any) => {
-          console.error("Speech recognition error:", event.error);
-          setIsListening(false);
-          if (event.error !== 'no-speech') {
-            toast({ title: "Microphone Error", description: event.error, variant: "destructive" });
-          }
-        };
-        
-        recognitionRef.current.onresult = (event: any) => {
-          const transcript = event.results[0][0].transcript;
-          handleSafetyChat(transcript);
-        };
+      if (recognitionRef.current) {
+        recognitionRef.current.stop();
       }
+      
+      const recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
 
-      recognitionRef.current.start();
+      recognition.onstart = () => setIsListening(true);
+      recognition.onend = () => setIsListening(false);
+      recognition.onerror = (event: any) => {
+        console.error("Speech recognition error:", event.error);
+        setIsListening(false);
+        if (event.error !== 'no-speech') {
+          toast({ title: "Microphone Error", description: event.error, variant: "destructive" });
+        }
+      };
+      
+      recognition.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        handleSafetyChat(transcript);
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
     } catch (e) {
       console.error("Failed to start recognition", e);
       setIsListening(false);

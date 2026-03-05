@@ -34,14 +34,15 @@ TASK:
 1. ANALYZE EMOTION: Identify if the speaker sounds fearful, angry, distressed, sad, or neutral.
 2. HARASSMENT DETECTION: Detect patterns of sexual harassment, inappropriate advances, or threatening behavior.
 3. PROVIDE SUPPORT: 
-   - If HARASSMENT is detected: Be protective, validating, and firm about safety.
+   - If HARASSMENT is detected: Be protective, validating, and firm about safety. Speak like a guardian.
    - If DISTRESS is detected: Be warm, calming, and provide immediate breathing or grounding techniques.
-   - GENERAL: Be highly motivational, empathetic, and human-like. Use encouraging language.
+   - GENERAL: Be HIGHLY MOTIVATIONAL, empathetic, and human-like. Use encouraging language that lifts the spirit. 
 
 TONE REQUIREMENTS:
 - Use "I" statements (e.g., "I hear you", "I am here for you").
 - Be motivational and uplifting.
 - Keep the response concise but deeply impactful.
+- If the user seems low, use powerful, inspiring words.
 
 Input Text: {{{message}}}`,
 });
@@ -72,7 +73,7 @@ const aiSafetyMonitorFlow = ai.defineFlow(
       return {
         response: isHarassment 
           ? "I am here for you. I've detected some inappropriate language and I've securely logged this moment for your protection. You are safe now, and I am monitoring the situation closely. Do you want to reach out to a trusted contact?" 
-          : "I truly hear the weight in your words. Please take a deep, slow breath with me. You have an incredible inner strength, and even in this moment, you are not alone. I'm here to support you every step of the way.",
+          : "I truly hear the weight in your words. Please take a deep, slow breath with me. You have an incredible inner strength, and even in this moment, you are not alone. I am here to light your path forward.",
         detectedEmotion: emotion,
         isHarassmentDetected: isHarassment,
         suggestedAction: isHarassment ? "Contact a trusted person or emergency services if you feel physically unsafe." : "Try a 4-7-8 breathing exercise to calm your nervous system right now."
