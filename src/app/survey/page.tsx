@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Leaf, Sparkles, ArrowLeft } from "lucide-react";
-import { aiMentalStateAssessment, questions as QUESTIONS } from "@/ai/flows/ai-mental-state-assessment-flow";
+import { aiMentalStateAssessment } from "@/ai/flows/ai-mental-state-assessment-flow";
+import { questions as QUESTIONS } from "@/constants/assessment";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 
@@ -33,15 +34,12 @@ export default function SurveyPage() {
   const handleAnswer = async (value: number) => {
     if (isSubmitting) return;
 
-    // Use current state to build new answers array
     const newAnswers = [...answers, value];
     
     if (currentIdx < QUESTIONS.length - 1) {
       setAnswers(newAnswers);
       setCurrentIdx(prev => prev + 1);
     } else {
-      // LAST QUESTION REACHED
-      // Ensure we have exactly the right amount of questions
       if (newAnswers.length !== QUESTIONS.length) {
         toast({
           title: "Survey Sync Error",
