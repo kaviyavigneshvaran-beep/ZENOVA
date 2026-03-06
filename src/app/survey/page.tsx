@@ -33,17 +33,19 @@ export default function SurveyPage() {
   const handleAnswer = async (value: number) => {
     if (isSubmitting) return;
 
+    // Use current state to build new answers array
     const newAnswers = [...answers, value];
     
     if (currentIdx < QUESTIONS.length - 1) {
       setAnswers(newAnswers);
       setCurrentIdx(prev => prev + 1);
     } else {
-      // Ensure we have exactly QUESTIONS.length answers
+      // LAST QUESTION REACHED
+      // Ensure we have exactly the right amount of questions
       if (newAnswers.length !== QUESTIONS.length) {
         toast({
           title: "Survey Sync Error",
-          description: "Please restart the survey to ensure accurate analysis.",
+          description: `Expected ${QUESTIONS.length} answers, but found ${newAnswers.length}. Please refresh and restart.`,
           variant: "destructive",
         });
         return;
@@ -121,15 +123,16 @@ export default function SurveyPage() {
             {!isSubmitting ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-6">
                 {OPTIONS.map((opt) => (
-                  <Button
+                  <button
                     key={opt.value}
-                    variant="outline"
-                    className="rounded-2xl border-2 border-primary/10 hover:border-primary hover:bg-primary hover:text-white transition-all h-20 text-xs font-black uppercase tracking-widest bg-white shadow-sm flex flex-col gap-1"
+                    className="flex flex-col items-center justify-center h-24 rounded-2xl border-2 border-primary/10 hover:border-primary hover:bg-primary hover:text-white transition-all bg-white shadow-sm p-4 group/opt"
                     onClick={() => handleAnswer(opt.value)}
                   >
-                    <span className="opacity-50 text-[10px]">{opt.value === 0 ? "Zero" : opt.value === 4 ? "Extreme" : "Level " + opt.value}</span>
-                    {opt.label}
-                  </Button>
+                    <span className="text-[10px] font-black uppercase tracking-widest opacity-40 group-hover/opt:text-white mb-1">
+                      {opt.value === 0 ? "Zero" : opt.value === 4 ? "Extreme" : "Level " + opt.value}
+                    </span>
+                    <span className="text-sm font-black uppercase tracking-tight">{opt.label}</span>
+                  </button>
                 ))}
               </div>
             ) : (

@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview Specialized AI Emotional Support & Safety Monitor for Zenova.
@@ -45,7 +44,7 @@ TASK:
 TONE REQUIREMENTS:
 - Use "I" statements (e.g., "I hear you", "I am here for you").
 - Be HIGHLY MOTIVATIONAL and uplifting.
-- Use variety in your language. Never give the same generic advice twice.
+- Use wide variety in your language. Never give the same generic advice twice.
 - Keep the response concise but deeply impactful.
 
 Input Text: {{{message}}}`,
@@ -78,7 +77,9 @@ const aiSafetyMonitorFlow = ai.defineFlow(
         "I truly hear the depth in your soul right now. Take a breath with me; you are more powerful than this moment.",
         "You are doing such a brave thing by sharing this. I am standing right here beside you.",
         "Listen to my voice: you are safe, you are strong, and we will find the light together.",
-        "Your feelings are valid. I'm processing everything you say with absolute care and protection."
+        "Your feelings are valid. I'm processing everything you say with absolute care and protection.",
+        "Believe in the power within you. I am here to remind you that every step forward is a victory.",
+        "I can feel your energy, and it's beautiful. Let's focus on the light ahead, one breath at a time."
       ];
 
       const harassmentFallbacks = [

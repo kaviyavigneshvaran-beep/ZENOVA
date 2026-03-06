@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -16,7 +15,8 @@ import {
   History,
   Stethoscope,
   MapPin,
-  Loader2
+  Loader2,
+  Activity
 } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -159,7 +159,9 @@ export default function SafetyHub() {
 
   const stopListening = () => {
     if (recognitionRef.current) {
-      recognitionRef.current.stop();
+      try {
+        recognitionRef.current.stop();
+      } catch (e) {}
     }
     setIsListening(false);
   };
@@ -176,7 +178,7 @@ export default function SafetyHub() {
             onClick={startListening}
             variant={isListening ? "destructive" : "default"}
             className={`h-16 px-10 rounded-[2rem] font-black text-lg gap-3 shadow-2xl transition-all duration-500 ${
-              isListening ? 'animate-pulse scale-105' : 'hover:scale-105'
+              isListening ? 'animate-pulse scale-105 bg-red-600' : 'hover:scale-105'
             }`}
           >
             {isListening ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
@@ -184,6 +186,13 @@ export default function SafetyHub() {
           </Button>
         </div>
       </header>
+
+      {isListening && (
+        <div className="flex items-center justify-center gap-2 animate-pulse py-4">
+           <Activity className="w-5 h-5 text-red-500" />
+           <span className="text-xs font-black uppercase tracking-widest text-red-500">Active Emotional Frequency Capture...</span>
+        </div>
+      )}
 
       <Alert variant="destructive" className="bg-red-600 text-white border-none shadow-3xl rounded-[3rem] p-10 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-64 h-64 bg-white/5 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
