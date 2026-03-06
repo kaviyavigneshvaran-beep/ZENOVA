@@ -7,7 +7,7 @@
     --background: 210 100% 98%; /* Light Blue Background */
     --foreground: 222 47% 11%;
     --card: 217 91% 25%; /* Deep Blue cards */
-    --card-foreground: 0 0% 100%; /* Pure White Font #FFFFFF */
+    --card-foreground: 0 0% 0%; /* Black Font #000000 */
     --popover: 217 91% 15%;
     --popover-foreground: 0 0% 100%;
     --primary: 217 91% 60%; /* Vibrant Blue */
