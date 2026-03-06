@@ -29,7 +29,7 @@ const mentalStateAssessmentPrompt = ai.definePrompt({
   name: 'mentalStateAssessmentPrompt',
   input: { schema: z.object({ answersWithQuestions: z.string() }) },
   output: { schema: AiMentalStateAssessmentOutputSchema },
-  prompt: `You are Zenova, a sophisticated mental health diagnostic AI. Analyze the following 70-question survey responses (scored 0-4).
+  prompt: `You are Zenova, a sophisticated mental health diagnostic AI. Analyze the following 20-question survey responses (scored 0-4).
 
 DIAGNOSTIC CRITERIA:
 1. Normal (Green): Low total score. High emotional resilience, stable mood.

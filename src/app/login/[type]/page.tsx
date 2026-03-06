@@ -1,4 +1,3 @@
-
 "use client";
 
 import { use, useState } from "react";
@@ -8,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
-import { ArrowLeft, User, Users } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 const ZenovaLogo = ({ className = "w-12 h-12" }: { className?: string }) => (
@@ -26,11 +25,13 @@ export default function LoginPage({ params }: { params: Promise<{ type: string }
   const resolvedParams = use(params);
   const router = useRouter();
   const [isSignUp, setIsSignUp] = useState(false);
+  const [name, setName] = useState("");
   const isStudent = resolvedParams.type === "student";
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     localStorage.setItem("zenova_user_type", resolvedParams.type);
+    localStorage.setItem("zenova_user_name", name || "Zenova User");
     router.push("/dashboard");
   };
 
@@ -56,7 +57,14 @@ export default function LoginPage({ params }: { params: Promise<{ type: string }
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-2">
               <Label htmlFor="name" className="text-white/60 font-black uppercase tracking-widest text-[10px]">Full Name</Label>
-              <Input id="name" placeholder="John Doe" required className="rounded-2xl border-white/10 bg-white/5 h-14 text-white focus:ring-white/20" />
+              <Input 
+                id="name" 
+                placeholder="John Doe" 
+                required 
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="rounded-2xl border-white/10 bg-white/5 h-14 text-white focus:ring-white/20" 
+              />
             </div>
             
             <div className="space-y-2">

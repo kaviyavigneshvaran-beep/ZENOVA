@@ -18,12 +18,10 @@ import {
 import { 
   Smartphone, 
   Moon, 
-  Sparkles, 
   Stethoscope,
   Volume2,
   Heart,
-  Send,
-  Activity
+  Send
 } from "lucide-react";
 import { AiMentalStateAssessmentOutput } from "@/ai/flows/ai-mental-state-assessment-flow";
 import { getEmotionalSupportResponse } from "@/ai/flows/ai-emotional-support-companion-flow";
@@ -75,9 +73,12 @@ export default function DashboardPage() {
   const [aiResponse, setAiResponse] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [userName, setUserName] = useState("User");
 
   useEffect(() => {
     const savedResult = localStorage.getItem("zenova_result");
+    const savedName = localStorage.getItem("zenova_user_name");
+    
     if (savedResult) {
       try {
         const parsed = JSON.parse(savedResult);
@@ -85,6 +86,10 @@ export default function DashboardPage() {
       } catch (e) {
         console.error("Failed to parse local mental health results", e);
       }
+    }
+    
+    if (savedName) {
+      setUserName(savedName);
     }
   }, []);
 
@@ -135,7 +140,7 @@ export default function DashboardPage() {
           </div>
           <div>
             <div className="flex items-center gap-3 mb-1">
-              <h1 className="text-4xl font-black font-headline text-blue-900">Zenova</h1>
+              <h1 className="text-4xl font-black font-headline text-blue-900">Welcome, {userName}</h1>
               <Badge variant="outline" className="border-primary/20 text-primary bg-primary/5 rounded-full px-4 py-1">v1.2.0</Badge>
             </div>
             <p className="text-primary font-bold italic text-lg uppercase tracking-tight">"TAKE A DEEP BREATH, YOU ARE SAFE HERE"</p>
@@ -166,7 +171,7 @@ export default function DashboardPage() {
           <CardContent className="p-10 flex-1 flex flex-col justify-between">
             <div className="space-y-6">
               <div className="p-6 bg-white/5 rounded-3xl italic text-lg text-white/90 border border-white/10 backdrop-blur-xl shadow-inner min-h-[150px] flex items-center justify-center text-center">
-                {isLoading ? "Zenova is listening..." : aiResponse || "Hi! I'm your digital companion. How is your heart feeling today?"}
+                {isLoading ? "Zenova is listening..." : aiResponse || `Hi ${userName}! I'm your digital companion. How is your heart feeling today?`}
               </div>
               {audioUrl && !isLoading && (
                 <div className="bg-white/5 rounded-2xl p-4 border border-white/10 flex items-center gap-4">
