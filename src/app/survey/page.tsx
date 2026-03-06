@@ -1,14 +1,14 @@
-
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Leaf, Sparkles, ArrowLeft, ArrowRight } from "lucide-react";
+import { Leaf, Sparkles, ArrowLeft } from "lucide-react";
 import { aiMentalStateAssessment, questions as QUESTIONS } from "@/ai/flows/ai-mental-state-assessment-flow";
 import Link from "next/link";
+import { useToast } from "@/hooks/use-toast";
 
 const OPTIONS = [
   { label: "Never", value: 0 },
@@ -22,26 +22,55 @@ export default function SurveyPage() {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
   const router = useRouter();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const handleAnswer = async (value: number) => {
-    const newAnswers = [...answers, value];
-    setAnswers(newAnswers);
+    if (isSubmitting) return;
 
+    const newAnswers = [...answers, value];
+    
     if (currentIdx < QUESTIONS.length - 1) {
-      setCurrentIdx(currentIdx + 1);
+      setAnswers(newAnswers);
+      setCurrentIdx(prev => prev + 1);
     } else {
+      // Ensure we have exactly QUESTIONS.length answers
+      if (newAnswers.length !== QUESTIONS.length) {
+        toast({
+          title: "Survey Sync Error",
+          description: "Please restart the survey to ensure accurate analysis.",
+          variant: "destructive",
+        });
+        return;
+      }
+
       setIsSubmitting(true);
       try {
         const result = await aiMentalStateAssessment({ answers: newAnswers });
         localStorage.setItem("zenova_result", JSON.stringify(result));
+        toast({
+          title: "Analysis Complete",
+          description: "Your Zenova profile has been updated.",
+        });
         router.push("/activities");
       } catch (error) {
         console.error("Assessment failed", error);
+        toast({
+          title: "AI Connection Lost",
+          description: "We couldn't reach the Zenova core. Please try again.",
+          variant: "destructive",
+        });
         setIsSubmitting(false);
       }
     }
   };
+
+  if (!isMounted) return null;
 
   return (
     <div className="flex flex-col min-h-screen max-w-2xl mx-auto px-6 py-10">
@@ -116,7 +145,7 @@ export default function SurveyPage() {
            <Button 
             variant="link" 
             onClick={() => {
-              setCurrentIdx(currentIdx - 1);
+              setCurrentIdx(prev => prev - 1);
               const newAns = [...answers];
               newAns.pop();
               setAnswers(newAns);

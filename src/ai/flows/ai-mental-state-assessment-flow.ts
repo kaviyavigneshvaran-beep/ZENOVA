@@ -7,7 +7,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-const QUESTIONS_COUNT = 70;
+export const QUESTIONS_COUNT = 70;
 
 const AiMentalStateAssessmentInputSchema = z.object({
   answers: z.array(z.number().min(0).max(4)).length(QUESTIONS_COUNT).describe(`An array of ${QUESTIONS_COUNT} survey answers (0-4).`),
