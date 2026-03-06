@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -5,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Leaf, Sparkles, ArrowLeft } from "lucide-react";
+import { Leaf, Sparkles, ArrowLeft, ArrowRight } from "lucide-react";
 import { aiMentalStateAssessment, questions as QUESTIONS } from "@/ai/flows/ai-mental-state-assessment-flow";
 import Link from "next/link";
 
@@ -22,7 +23,6 @@ export default function SurveyPage() {
   const [answers, setAnswers] = useState<number[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
-  const scrollRef = useRef<HTMLDivElement>(null);
 
   const handleAnswer = async (value: number) => {
     const newAnswers = [...answers, value];
@@ -43,10 +43,6 @@ export default function SurveyPage() {
     }
   };
 
-  useEffect(() => {
-    scrollRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [currentIdx]);
-
   return (
     <div className="flex flex-col min-h-screen max-w-2xl mx-auto px-6 py-10">
       <div className="flex items-center justify-between mb-8">
@@ -56,7 +52,7 @@ export default function SurveyPage() {
           </Link>
           <div>
             <h2 className="text-2xl font-black font-headline text-blue-900 uppercase tracking-tighter">Zenova AI Assessment</h2>
-            <p className="text-muted-foreground text-sm font-medium">Deep emotional state analysis.</p>
+            <p className="text-muted-foreground text-sm font-medium">Step {currentIdx + 1} of {QUESTIONS.length}</p>
           </div>
         </div>
         <div className="text-right">
@@ -65,64 +61,71 @@ export default function SurveyPage() {
         </div>
       </div>
 
-      <div className="flex-1 space-y-8 pb-32">
-        <div className="flex gap-4 animate-in fade-in slide-in-from-bottom-2 duration-500">
-          <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center flex-shrink-0 shadow-lg">
-            <Sparkles className="w-6 h-6 text-white" />
+      <div className="flex-1 flex flex-col justify-center items-center space-y-12 pb-32 text-center">
+        {currentIdx === 0 && (
+          <div className="flex flex-col items-center gap-6 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+             <div className="w-20 h-20 rounded-[2rem] bg-primary flex items-center justify-center shadow-2xl">
+                <Sparkles className="w-10 h-10 text-white" />
+             </div>
+             <div className="space-y-2">
+                <h3 className="text-3xl font-black font-headline text-blue-900">Welcome to Zenova</h3>
+                <p className="text-lg text-muted-foreground font-medium italic max-w-md">
+                   "Hi 👋 I’m Zenova. To light your path forward, I need to understand your heart. Let's go through 70 deep-resonance questions together, one by one."
+                </p>
+             </div>
           </div>
-          <div className="bg-card text-white p-6 rounded-3xl rounded-tl-none shadow-xl max-w-[85%] border border-white/10">
-            <p className="font-medium">Hi 👋 I’m Zenova. I want to understand exactly how your heart is feeling today. Let's go through these 40 questions together, one by one.</p>
-          </div>
-        </div>
+        )}
 
-        {Array.from({ length: currentIdx + 1 }).map((_, i) => (
-          <div key={i} className="space-y-6">
-            <div className="flex gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center flex-shrink-0 shadow-lg">
-                <Leaf className="w-6 h-6 text-white" />
-              </div>
-              <div className="bg-white p-6 rounded-3xl rounded-tl-none shadow-md max-w-[85%] border border-blue-50">
-                <p className="text-blue-900 font-bold text-lg">{QUESTIONS[i]}</p>
-              </div>
+        <Card className="w-full border-none shadow-3xl bg-white rounded-[3rem] p-12 relative overflow-hidden group">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl group-hover:scale-150 transition-transform duration-1000" />
+          
+          <div className="relative z-10 space-y-10">
+            <div className="inline-flex items-center gap-3 px-6 py-2 rounded-full bg-primary/10 text-primary text-xs font-black uppercase tracking-widest">
+              <Leaf className="w-4 h-4" />
+              Emotional Probe #{currentIdx + 1}
             </div>
+            
+            <h1 className="text-3xl md:text-4xl font-black font-headline text-blue-900 leading-tight">
+              {QUESTIONS[currentIdx]}
+            </h1>
 
-            {i === currentIdx && !isSubmitting && (
-              <div className="flex flex-wrap gap-3 ml-16 animate-in fade-in zoom-in-95 duration-700 delay-300">
+            {!isSubmitting ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-6">
                 {OPTIONS.map((opt) => (
                   <Button
                     key={opt.value}
                     variant="outline"
-                    className="rounded-2xl border-primary/20 hover:bg-primary hover:text-white transition-all px-8 h-14 text-sm font-black uppercase tracking-widest bg-white shadow-sm"
+                    className="rounded-2xl border-2 border-primary/10 hover:border-primary hover:bg-primary hover:text-white transition-all h-20 text-xs font-black uppercase tracking-widest bg-white shadow-sm flex flex-col gap-1"
                     onClick={() => handleAnswer(opt.value)}
                   >
+                    <span className="opacity-50 text-[10px]">{opt.value === 0 ? "Zero" : opt.value === 4 ? "Extreme" : "Level " + opt.value}</span>
                     {opt.label}
                   </Button>
                 ))}
               </div>
-            )}
-
-            {i < currentIdx && (
-              <div className="flex justify-end gap-4 animate-in fade-in slide-in-from-right-2 duration-300">
-                <div className="bg-primary text-white p-4 px-8 rounded-3xl rounded-tr-none font-black shadow-lg">
-                  {OPTIONS.find(o => o.value === answers[i])?.label}
-                </div>
+            ) : (
+              <div className="flex flex-col items-center gap-6 py-10">
+                <div className="w-16 h-16 rounded-full border-4 border-primary border-t-transparent animate-spin" />
+                <p className="text-primary font-black italic uppercase tracking-widest text-sm animate-pulse">Synchronizing with Zenova AI Core...</p>
               </div>
             )}
           </div>
-        ))}
+        </Card>
 
-        {isSubmitting && (
-          <div className="flex gap-4 animate-pulse pt-10">
-            <div className="w-12 h-12 rounded-2xl bg-primary/20 flex items-center justify-center flex-shrink-0">
-              <Sparkles className="w-6 h-6 text-primary" />
-            </div>
-            <div className="bg-white p-6 rounded-3xl rounded-tl-none shadow-xl border border-primary/10">
-              <p className="text-primary font-black italic uppercase tracking-widest text-sm">Synchronizing with Zenova AI Core...</p>
-            </div>
-          </div>
+        {currentIdx > 0 && !isSubmitting && (
+           <Button 
+            variant="link" 
+            onClick={() => {
+              setCurrentIdx(currentIdx - 1);
+              const newAns = [...answers];
+              newAns.pop();
+              setAnswers(newAns);
+            }}
+            className="text-primary/40 font-black uppercase tracking-[0.3em] text-[10px]"
+           >
+             Go back to previous feeling
+           </Button>
         )}
-        
-        <div ref={scrollRef} />
       </div>
     </div>
   );

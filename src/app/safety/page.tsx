@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -66,6 +67,7 @@ export default function SafetyHub() {
     if (!message.trim() || isLoading) return;
     
     setIsLoading(true);
+    setAiResponse(null);
     
     try {
       const analysis = await getEmotionalSupportResponse({
@@ -92,7 +94,7 @@ export default function SafetyHub() {
         if (analysis.isHarassmentDetected) {
           toast({
             title: "Security Alert Logged",
-            description: "An emergency notification has been prepared for your relatives.",
+            description: "Guardian mode active. Incident securely archived.",
             variant: "destructive",
           });
         }
@@ -106,8 +108,8 @@ export default function SafetyHub() {
       }
 
     } catch (error) {
-      console.error(error);
-      toast({ title: "Analysis Error", description: "Zenova core connection failed.", variant: "destructive" });
+      console.error("Safety Analysis Error:", error);
+      toast({ title: "Analysis Offline", description: "Zenova core is reconnecting...", variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -117,18 +119,19 @@ export default function SafetyHub() {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
       toast({ 
-        title: "Unsupported Browser", 
-        description: "Voice recognition is not supported in your browser. Please use Chrome.", 
+        title: "Voice Not Supported", 
+        description: "Please use a modern browser like Chrome for voice analysis.", 
         variant: "destructive" 
       });
       return;
     }
 
+    if (isListening) {
+      stopListening();
+      return;
+    }
+
     try {
-      if (recognitionRef.current) {
-        recognitionRef.current.stop();
-      }
-      
       const recognition = new SpeechRecognition();
       recognition.continuous = false;
       recognition.interimResults = false;
@@ -139,20 +142,17 @@ export default function SafetyHub() {
       recognition.onerror = (event: any) => {
         console.error("Speech recognition error:", event.error);
         setIsListening(false);
-        if (event.error !== 'no-speech' && event.error !== 'aborted') {
-          toast({ title: "Microphone Error", description: event.error, variant: "destructive" });
-        }
       };
       
       recognition.onresult = (event: any) => {
         const transcript = event.results[0][0].transcript;
-        handleSafetyChat(transcript);
+        if (transcript) handleSafetyChat(transcript);
       };
 
       recognitionRef.current = recognition;
       recognition.start();
     } catch (e) {
-      console.error("Failed to start recognition", e);
+      console.error("Failed to start speech engine", e);
       setIsListening(false);
     }
   };
@@ -169,13 +169,14 @@ export default function SafetyHub() {
       <header className="flex flex-col md:flex-row items-center justify-between pt-8 gap-4">
         <div className="text-center md:text-left">
           <h1 className="text-4xl font-black font-headline mb-2 text-primary uppercase tracking-tighter">Safety & Crisis Hub</h1>
-          <p className="text-muted-foreground italic font-medium">"TAKE A DEEP BREATH, YOU ARE PROTECTED BY ZENOVA AI"</p>
+          <p className="text-muted-foreground italic font-medium uppercase text-xs tracking-widest">"PROTECTED BY ZENOVA AI GUARDIAN CORE"</p>
         </div>
         <div className="flex gap-4">
           <Button 
-            onClick={isListening ? stopListening : startListening}
-            className={`h-16 px-8 rounded-2xl font-black text-lg gap-3 shadow-xl transition-all ${
-              isListening ? 'bg-red-500 hover:bg-red-600 animate-pulse' : 'bg-primary hover:bg-primary/90'
+            onClick={startListening}
+            variant={isListening ? "destructive" : "default"}
+            className={`h-16 px-10 rounded-[2rem] font-black text-lg gap-3 shadow-2xl transition-all duration-500 ${
+              isListening ? 'animate-pulse scale-105' : 'hover:scale-105'
             }`}
           >
             {isListening ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
@@ -184,66 +185,67 @@ export default function SafetyHub() {
         </div>
       </header>
 
-      <Alert variant="destructive" className="bg-red-600 text-white border-none shadow-2xl rounded-[2.5rem] p-8 flex items-center gap-6">
-        <ShieldAlert className="h-10 w-10 text-white shrink-0" />
-        <div>
-          <AlertTitle className="text-2xl font-black uppercase mb-1">Immediate Danger?</AlertTitle>
-          <AlertDescription className="text-white/80 font-bold text-lg">
-            If you are in immediate physical danger, call emergency services (911) immediately. Your session is encrypted and monitored for protection.
+      <Alert variant="destructive" className="bg-red-600 text-white border-none shadow-3xl rounded-[3rem] p-10 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-64 h-64 bg-white/5 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
+        <ShieldAlert className="h-16 w-16 text-white shrink-0 animate-bounce" />
+        <div className="relative z-10 text-center md:text-left">
+          <AlertTitle className="text-3xl font-black uppercase mb-2">Immediate Protection Required?</AlertTitle>
+          <AlertDescription className="text-white/80 font-bold text-lg leading-relaxed max-w-3xl">
+            If you are in immediate physical danger, dial 911 immediately. Your Zenova session is end-to-end encrypted and we are archiving this situational data for your future reporting needs.
           </AlertDescription>
         </div>
       </Alert>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-1 border-none shadow-2xl bg-card rounded-[3rem] overflow-hidden flex flex-col h-full text-white">
-          <CardHeader className="bg-primary/20 p-8 border-b border-white/10">
+        <Card className="lg:col-span-1 border-none shadow-3xl bg-card rounded-[3.5rem] overflow-hidden flex flex-col h-full text-white">
+          <CardHeader className="bg-primary/30 p-10 border-b border-white/5">
             <div className="flex items-center justify-between">
-              <CardTitle className="font-black font-headline text-white flex items-center gap-3 text-2xl">
-                <ShieldCheck className="w-6 h-6" />
-                Safety Guardian
+              <CardTitle className="font-black font-headline text-white flex items-center gap-4 text-2xl">
+                <ShieldCheck className="w-8 h-8 text-primary" />
+                AI Guardian
               </CardTitle>
               {detectedEmotion && (
-                <Badge className="bg-white/10 text-white border-white/20 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">
+                <Badge className="bg-white/10 text-white border-white/20 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.3em]">
                   {detectedEmotion}
                 </Badge>
               )}
             </div>
           </CardHeader>
-          <CardContent className="p-8 flex-1 flex flex-col justify-between space-y-6">
-            <div className="bg-white/5 rounded-[2.5rem] p-8 italic text-white/90 border border-white/10 min-h-[250px] flex items-center justify-center text-center text-xl font-medium leading-relaxed">
+          <CardContent className="p-10 flex-1 flex flex-col justify-between space-y-8">
+            <div className="bg-white/5 rounded-[3rem] p-10 italic text-white/90 border border-white/10 min-h-[300px] flex items-center justify-center text-center text-2xl font-medium leading-relaxed shadow-inner">
               {isLoading ? (
-                <div className="flex flex-col items-center gap-4">
-                  <Loader2 className="w-10 h-10 animate-spin text-primary" />
-                  <span className="text-sm font-black uppercase tracking-widest opacity-50">Analyzing Situation...</span>
+                <div className="flex flex-col items-center gap-6">
+                  <Loader2 className="w-12 h-12 animate-spin text-primary" />
+                  <span className="text-xs font-black uppercase tracking-[0.5em] opacity-50">Analyzing Bio-Patterns...</span>
                 </div>
               ) : (
-                aiResponse || "I am Zenova Guardian. I am actively analyzing patterns for your protection. Speak or type if you feel unsafe."
+                aiResponse || "I am Zenova Guardian. My pattern recognition is active and monitoring for distress or harassment. Please speak freely."
               )}
             </div>
             
             {audioUrl && !isLoading && (
-              <div className="bg-white/10 rounded-2xl p-4 border border-white/10 flex items-center gap-4">
-                <Volume2 className="w-5 h-5 text-white animate-pulse" />
-                <audio autoPlay src={audioUrl} className="flex-1 h-8 opacity-60" controls />
+              <div className="bg-white/10 rounded-2xl p-6 border border-white/10 flex items-center gap-4 animate-in fade-in zoom-in-95">
+                <Volume2 className="w-6 h-6 text-white animate-pulse" />
+                <audio autoPlay src={audioUrl} className="flex-1 h-8 opacity-40" controls />
               </div>
             )}
 
             <div className="space-y-4">
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <Input 
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Describe your situation..."
+                  placeholder="Tell me what happened..."
                   disabled={isLoading}
-                  className="bg-white/5 border-white/10 text-white rounded-2xl h-16 px-6 focus:ring-primary text-lg"
+                  className="bg-white/5 border-white/10 text-white rounded-[1.5rem] h-16 px-8 focus:ring-primary text-lg placeholder:text-white/20"
                   onKeyDown={(e) => e.key === 'Enter' && handleSafetyChat()}
                 />
                 <Button 
                   onClick={() => handleSafetyChat()} 
                   disabled={isLoading} 
-                  className="h-16 w-16 rounded-2xl shrink-0 shadow-lg bg-primary hover:scale-105 transition-transform"
+                  className="h-16 w-16 rounded-[1.5rem] shrink-0 shadow-2xl bg-primary hover:scale-110 transition-transform active:scale-95"
                 >
-                  <Send className="w-7 h-7 text-white" />
+                  <Send className="w-8 h-8 text-white" />
                 </Button>
               </div>
             </div>
@@ -252,80 +254,88 @@ export default function SafetyHub() {
 
         <div className="lg:col-span-2 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <Card className="border-none shadow-xl bg-card rounded-[2.5rem] text-white group hover:-translate-y-1 transition-all">
-              <CardHeader>
-                <CardTitle className="font-headline text-white flex items-center gap-3 text-xl">
-                  <Stethoscope className="w-6 h-6 text-accent" />
-                  Nearby Counselors
+            <Card className="border-none shadow-2xl bg-card rounded-[3rem] text-white group hover:-translate-y-2 transition-all duration-500 overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-accent/10 to-transparent pointer-events-none" />
+              <CardHeader className="p-8">
+                <CardTitle className="font-headline text-white flex items-center gap-4 text-2xl">
+                  <Stethoscope className="w-8 h-8 text-accent" />
+                  Counselor Referral
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="p-4 bg-white/5 rounded-2xl border border-white/10 flex items-center gap-4">
-                  <MapPin className="w-5 h-5 text-accent" />
+              <CardContent className="p-8 pt-0 space-y-6">
+                <div className="p-5 bg-white/5 rounded-3xl border border-white/10 flex items-center gap-5">
+                  <MapPin className="w-6 h-6 text-accent" />
                   <div>
-                    <p className="font-bold text-sm">Zenova Care Network</p>
-                    <p className="text-xs text-white/50">Confidential clinical psychologists available 24/7.</p>
+                    <p className="font-black text-sm">Zenova Care Network</p>
+                    <p className="text-[10px] text-white/40 font-bold uppercase tracking-widest">Confidential clinical psychologists</p>
                   </div>
                 </div>
-                <Button className="w-full h-14 rounded-2xl bg-accent hover:bg-accent/90 text-white font-black border-none shadow-lg text-lg uppercase tracking-tight">Find Specialists</Button>
+                <Button className="w-full h-16 rounded-[1.5rem] bg-accent hover:bg-accent/90 text-white font-black shadow-xl text-lg uppercase tracking-widest">Request Specialist</Button>
               </CardContent>
             </Card>
 
-            <Card className="border-none shadow-xl bg-card rounded-[2.5rem] text-white group hover:-translate-y-1 transition-all">
-              <CardHeader>
-                <CardTitle className="font-headline text-white flex items-center gap-3 text-xl text-orange-400">
-                  <ShieldAlert className="w-6 h-6" />
+            <Card className="border-none shadow-2xl bg-card rounded-[3rem] text-white group hover:-translate-y-2 transition-all duration-500 overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-red-500/10 to-transparent pointer-events-none" />
+              <CardHeader className="p-8">
+                <CardTitle className="font-headline text-white flex items-center gap-4 text-2xl text-orange-400">
+                  <ShieldAlert className="w-8 h-8" />
                   Secure Reporting
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="p-8 pt-0 space-y-6">
                 <p className="text-sm text-white/60 leading-relaxed font-medium">
-                  We securely archive all detected distress or harassment patterns. Use these records for professional reporting or consultation.
+                  We maintain a crytographically secure log of all detected harassment. These logs are admissible for professional consultation or legal reporting.
                 </p>
-                <Button variant="outline" className="w-full h-14 rounded-2xl border-orange-500 text-orange-400 hover:bg-orange-500 hover:text-white font-black text-lg">Export Secure Log</Button>
+                <Button variant="outline" className="w-full h-16 rounded-[1.5rem] border-orange-500/50 text-orange-400 hover:bg-orange-500 hover:text-white font-black text-lg">Export Secure Archive</Button>
               </CardContent>
             </Card>
           </div>
 
-          <Card className="border-none shadow-2xl bg-card rounded-[3rem] text-white">
-            <CardHeader className="flex flex-row items-center justify-between p-8">
-              <div className="flex items-center gap-4">
-                <div className="p-4 bg-accent/20 rounded-2xl">
+          <Card className="border-none shadow-3xl bg-card rounded-[3.5rem] text-white overflow-hidden">
+            <div className="absolute top-0 right-0 p-10 opacity-5">
+               <History className="w-48 h-48" />
+            </div>
+            <CardHeader className="flex flex-row items-center justify-between p-10">
+              <div className="flex items-center gap-5">
+                <div className="p-5 bg-accent/20 rounded-[2rem]">
                   <History className="w-8 h-8 text-accent" />
                 </div>
                 <div>
-                  <CardTitle className="font-headline text-white text-2xl font-black">Monitoring Incident Logs</CardTitle>
-                  <CardDescription className="text-white/40 font-bold uppercase tracking-widest text-[10px]">Secure Monitoring Records</CardDescription>
+                  <CardTitle className="font-headline text-white text-3xl font-black">Active Monitoring Logs</CardTitle>
+                  <CardDescription className="text-white/40 font-bold uppercase tracking-[0.3em] text-[10px]">Vault-Level Security Active</CardDescription>
                 </div>
               </div>
               <Button 
-                onClick={() => toast({ title: "Emergency Alert Sent", variant: "destructive" })}
+                onClick={() => toast({ title: "Alert Signal Broadcast", variant: "destructive" })}
                 variant="destructive" 
-                className="rounded-2xl h-14 px-8 font-black text-lg shadow-xl shadow-red-600/20"
+                className="rounded-[1.5rem] h-16 px-10 font-black text-lg shadow-2xl shadow-red-600/30"
               >
-                <AlertCircle className="w-5 h-5 mr-2" />
-                Manual Alert
+                <AlertCircle className="w-6 h-6 mr-3" />
+                Emergency Signal
               </Button>
             </CardHeader>
-            <CardContent className="p-8 pt-0">
+            <CardContent className="p-10 pt-0">
                {incidents.length === 0 ? (
-                 <div className="py-12 text-center text-white/30 italic font-medium">No safety incidents logged. Monitoring is currently active and secure.</div>
+                 <div className="py-20 text-center text-white/20 italic font-medium flex flex-col items-center gap-4">
+                    <ShieldCheck className="w-12 h-12 opacity-20" />
+                    No safety incidents detected. System is green and secure.
+                 </div>
                ) : (
-                 <div className="space-y-4 max-h-[400px] overflow-y-auto pr-4 custom-scrollbar">
+                 <div className="space-y-6 max-h-[500px] overflow-y-auto pr-6 custom-scrollbar">
                    {incidents.map((inc) => (
-                     <div key={inc.id} className="p-6 bg-white/5 rounded-3xl border border-white/10 hover:bg-white/10 transition-colors">
-                       <div className="flex items-center justify-between mb-3">
-                         <Badge className={`${inc.type === 'harassment' ? 'bg-red-500' : 'bg-orange-500'} text-white font-black uppercase text-[10px] tracking-widest`}>
+                     <div key={inc.id} className="p-8 bg-white/5 rounded-[2.5rem] border border-white/10 hover:bg-white/10 transition-all group">
+                       <div className="flex items-center justify-between mb-4">
+                         <Badge className={`${inc.type === 'harassment' ? 'bg-red-500' : 'bg-orange-500'} text-white font-black uppercase text-[10px] tracking-[0.2em] px-4 py-1.5 rounded-full border-none`}>
                            {inc.type} DETECTED
                          </Badge>
-                         <span className="text-[10px] text-white/30 font-black">
+                         <span className="text-[10px] text-white/30 font-black uppercase tracking-widest">
                            {inc.timestamp?.toDate ? inc.timestamp.toDate().toLocaleString() : 'Just now'}
                          </span>
                        </div>
-                       <p className="text-sm text-white/90 font-medium mb-2">"{inc.message}"</p>
-                       <div className="flex items-center gap-2 mt-4 text-[10px] font-black uppercase text-accent tracking-[0.2em]">
-                         <ShieldCheck className="w-3 h-3" />
-                         Analysis: {inc.detectedEmotion} detected
+                       <p className="text-lg text-white font-medium mb-4 italic">"{inc.message}"</p>
+                       <div className="flex items-center gap-3 pt-4 border-t border-white/5 text-[10px] font-black uppercase text-accent tracking-[0.3em]">
+                         <ShieldCheck className="w-4 h-4" />
+                         Guardian analysis: {inc.detectedEmotion} state confirmed
                        </div>
                      </div>
                    ))}

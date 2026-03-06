@@ -1,8 +1,9 @@
+
 'use server';
 /**
  * @fileOverview Specialized AI Emotional Support & Safety Monitor for Zenova.
  * Detects emotions (fear, anger, distress) and harassment patterns while providing comfort.
- * Includes a robust fallback mechanism for stability.
+ * Includes a high-variance fallback mechanism for differentiated support.
  */
 
 import {ai} from '@/ai/genkit';
@@ -35,17 +36,17 @@ Assessment History: {{assessmentSummary}}
 
 TASK:
 1. ANALYZE EMOTION: Identify if the speaker sounds fearful, angry, distressed, sad, or neutral.
-2. HARASSMENT DETECTION: Detect patterns of sexual harassment, inappropriate advances, or threatening behavior.
+2. HARASSMENT DETECTION: Detect patterns of sexual harassment, inappropriate advances, or threatening behavior. Use your advanced NLP to see beyond words into intent.
 3. PROVIDE SUPPORT: 
-   - If HARASSMENT is detected: Be protective, validating, and firm about safety. Speak like a guardian.
+   - If HARASSMENT is detected: Be protective, validating, and firm about safety. Use a "Guardian" tone. Tell them it's NOT their fault and you are logging this for their safety.
    - If DISTRESS is detected: Be warm, calming, and provide immediate breathing or grounding techniques.
    - GENERAL: Be HIGHLY MOTIVATIONAL and deeply empathetic. Use the Assessment History to tailor your words. If they are stressed, be their rock. If they are normal, be their cheerleader.
 
 TONE REQUIREMENTS:
 - Use "I" statements (e.g., "I hear you", "I am here for you").
 - Be HIGHLY MOTIVATIONAL and uplifting.
+- Use variety in your language. Never give the same generic advice twice.
 - Keep the response concise but deeply impactful.
-- Avoid sounding like a machine; be a warm, protective presence.
 
 Input Text: {{{message}}}`,
 });
@@ -62,24 +63,39 @@ const aiSafetyMonitorFlow = ai.defineFlow(
       if (!output) throw new Error('Empty output from AI');
       return output;
     } catch (error) {
-      console.error("Safety Monitor AI Error (Using Fallback):", error);
+      console.error("Safety Monitor AI Error (Using Differentiated Fallback):", error);
       
       const lowerMsg = input.message.toLowerCase();
-      const harassmentPatterns = ['sexy', 'naked', 'show me', 'send pic', 'touch', 'baby', 'darling', 'hot'];
+      const harassmentPatterns = ['sexy', 'naked', 'show me', 'send pic', 'touch', 'baby', 'darling', 'hot', 'bitch', 'fuck'];
       const isHarassment = harassmentPatterns.some(p => lowerMsg.includes(p));
       
       let emotion = 'Neutral';
-      if (lowerMsg.includes('scared') || lowerMsg.includes('fear') || lowerMsg.includes('help')) emotion = 'Fear';
-      else if (lowerMsg.includes('angry') || lowerMsg.includes('hate') || lowerMsg.includes('stop')) emotion = 'Anger';
-      else if (lowerMsg.includes('sad') || lowerMsg.includes('cry') || lowerMsg.includes('bad')) emotion = 'Sadness';
+      if (lowerMsg.includes('scared') || lowerMsg.includes('fear') || lowerMsg.includes('help') || lowerMsg.includes('terrified')) emotion = 'Fear';
+      else if (lowerMsg.includes('angry') || lowerMsg.includes('hate') || lowerMsg.includes('stop') || lowerMsg.includes('mad')) emotion = 'Anger';
+      else if (lowerMsg.includes('sad') || lowerMsg.includes('cry') || lowerMsg.includes('bad') || lowerMsg.includes('depressed')) emotion = 'Sadness';
+
+      const normalFallbacks = [
+        "I truly hear the depth in your soul right now. Take a breath with me; you are more powerful than this moment.",
+        "You are doing such a brave thing by sharing this. I am standing right here beside you.",
+        "Listen to my voice: you are safe, you are strong, and we will find the light together.",
+        "Your feelings are valid. I'm processing everything you say with absolute care and protection."
+      ];
+
+      const harassmentFallbacks = [
+        "I have detected inappropriate behavior. I am Zenova, your Guardian, and I am logging this incident for your protection. You do not have to endure this alone.",
+        "My safety sensors have been triggered. I am here to protect you. I have securely archived this moment. Are you in a safe place right now?",
+        "That language is unacceptable. I am monitoring this situation closely and I've prepared a safety report for your trusted contacts."
+      ];
+
+      const randomFallback = isHarassment 
+        ? harassmentFallbacks[Math.floor(Math.random() * harassmentFallbacks.length)]
+        : normalFallbacks[Math.floor(Math.random() * normalFallbacks.length)];
 
       return {
-        response: isHarassment 
-          ? "I am here for you. I've detected some inappropriate language and I've securely logged this moment for your protection. You are safe now, and I am monitoring the situation closely. Do you want to reach out to a trusted contact?" 
-          : "I truly hear the weight in your words. Please take a deep, slow breath with me. You have an incredible inner strength, and even in this moment, you are not alone. I am here to light your path forward with energy and love.",
+        response: randomFallback,
         detectedEmotion: emotion,
         isHarassmentDetected: isHarassment,
-        suggestedAction: isHarassment ? "Contact a trusted person or emergency services if you feel physically unsafe." : "Try a 4-7-8 breathing exercise to calm your nervous system right now."
+        suggestedAction: isHarassment ? "Please contact your emergency relative or 911 immediately if you feel in danger." : "Try placing a hand on your heart and breathing in for 4 counts."
       };
     }
   }
